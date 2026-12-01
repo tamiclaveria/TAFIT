@@ -6455,44 +6455,44 @@ function maybeCycleWelcome(){ if(trainer||!active||!locked) return; /* solo en e
    Sin burpees. Cada reto se puede marcar como hecho y compartir (con foto propia si quiere; la foto no se
    guarda ni se sube, solo arma la imagen en su celular). Las estrellas quedan en su ficha (st.xmas). */
 const XMAS_RETOS=[
- ['Sentadilla en la pared con peso','1′ sostenida','Espalda pegada a la pared y rodillas a 90°, con una mancuerna, pesa rusa o mochila con peso sobre los muslos o contra el pecho.'],
- ['Plancha con toques de hombro','20 toques','Cadera quieta: que no se balancee al tocar el hombro.'],
- ['Zancadas alternadas','20 en total','La rodilla de atrás baja cerca del piso, torso derecho.'],
- ['Puente de glúteo a una pierna','12 + 12','Apretá el glúteo 2″ arriba en cada repetición.'],
- ['Escaladores','40″ sin parar','Rodillas al pecho rápido, manos debajo de los hombros.'],
- ['Fondos de tríceps en silla','15','Codos hacia atrás, bajá hasta 90°.'],
- ['Superman con pausa','12 (2″ arriba)','Boca abajo, levantá brazos y piernas a la vez.'],
- ['Sentadillas lentas','15 bajando en 3″','Bajá contando 1-2-3 y subí con fuerza.'],
- ['Plancha lateral','30″ por lado','Cadera arriba, el cuerpo en una línea.'],
- ['Saltos de tijera','50','Si preferís sin impacto: abrí y cerrá dando pasos.'],
- ['Flexiones','12 (o con rodillas)','Cuerpo en bloque, pecho cerca del piso.'],
- ['Estocada búlgara en silla','10 + 10','Pie de atrás sobre la silla, bajá derecho.'],
- ['Hollow hold','30″','Espalda baja pegada al piso, brazos y piernas estirados.'],
- ['Elevación de talones a una pierna','15 + 15','Subí bien alto y bajá lento. Apoyate en la pared.'],
- ['Sentadilla sumo con pulsos','20 pulsos','Pies abiertos, bajá y hacé rebotes cortos abajo.'],
- ['Plancha','1′','Abdomen firme y glúteos apretados. ¡Un minuto entero!'],
- ['Skipping en el lugar','45″','Rodillas arriba y brazos activos.'],
- ['Dead bug','20 en total','Brazo y pierna contrarios, espalda pegada al piso.'],
- ['Subidas al escalón o silla','15 + 15','Empujá con el pie de arriba, sin impulsarte con el de abajo.'],
- ['Combo navideño','2 vueltas: 10 sentadillas + 10 flexiones + 20 escaladores','Sin parar entre ejercicios; descansá 1′ entre vueltas.'],
- ['Sentadilla isométrica + pulsos','30″ abajo + 10 pulsos','Quedate abajo 30″ y terminá con 10 rebotes cortos.'],
- ['Plancha inversa','30″','Sentado, manos atrás, levantá la cadera y sostené.'],
- ['Escalera de sentadillas','1 → 10 (55 en total)','1 sentadilla, descanso de 5″, 2 sentadillas… hasta 10.'],
- ['Gran reto de Nochebuena 🎄','3 vueltas: 15 sentadillas + 10 zancadas por pierna + 30″ de plancha','¡El último! Hacelo en familia o con amigas.'],
+ ['Sentadilla en la pared con peso','1′ sostenida','Espalda pegada a la pared y rodillas a 90°, con una mancuerna, pesa rusa o mochila con peso sobre los muslos.'],
+ ['Plancha con toques de hombro','40 toques','Cadera quieta: que no se balancee al tocar el hombro.'],
+ ['Zancadas con salto','20 en total','Cambiá de pierna en el aire y caé suave, con la rodilla alineada.'],
+ ['Puente de glúteo a una pierna','15 + 15 con 2″ arriba','Apretá fuerte el glúteo arriba en cada repetición.'],
+ ['Escaladores','1′ sin parar','Rodillas al pecho rápido, manos debajo de los hombros.'],
+ ['Fondos de tríceps','15 bajando en 3″','En silla o banco: codos hacia atrás, bajá lento hasta 90°.'],
+ ['Superman','1′','Boca abajo: levantá brazos y piernas y mantené, bajá y volvé a subir.'],
+ ['Sentadillas con pausa','15 sosteniendo 3″ abajo','Bajá, quedate 3″ quieta abajo y subí con fuerza.'],
+ ['Plancha con arrastre de mancuerna','1′ alternando','En plancha, pasá la mancuerna de un lado al otro con la mano contraria, sin mover la cadera.'],
+ ['Sentadilla con salto','Máximas repeticiones en 1′','Bajá a 90° y saltá con todo. Anotá cuántas hiciste.'],
+ ['Flexiones','Máximas en 45″','Cuerpo en bloque, pecho cerca del piso. Con rodillas también vale.'],
+ ['Estocada búlgara doble','10 con tu máximo peso + 10 con salto sin peso (por pierna)','Pie de atrás sobre la silla o banco: primero pesadas, después explosivas.'],
+ ['Hollow hold','1′','Espalda baja pegada al piso, brazos y piernas estirados. Si cortás, retomá hasta completar.'],
+ ['Deck squat','1′ seguido','Bajá en sentadilla, rodá hacia atrás sobre la espalda y volvé a pararte sin apoyar las manos.'],
+ ['Sentadilla sumo con pulsos','30 pulsos','Pies abiertos, bajá y hacé rebotes cortos sin subir del todo.'],
+ ['Plancha con peso','1′','Disco o mochila con peso sobre la espalda. Abdomen y glúteos firmes.'],
+ ['Skipping a fondo','4 × 30″ a máxima velocidad, 15″ de pausa','Rodillas a la altura de la cadera y brazos activos.'],
+ ['Dead bug con peso','1′ continuo','Mancuerna o disco en las manos, brazo y pierna contrarios, espalda pegada al piso.'],
+ ['Step up + saltos al cajón','15 + 15 step up con mancuernas + 10 saltos','Empujá con el pie de arriba. Si no hay cajón, usá un escalón alto.'],
+ ['Combo brazos y abdomen','3 vueltas: 12 remos con mancuernas + 10 elevaciones laterales + 20 toques de talones','Sin pausa entre ejercicios; 45″ de descanso entre vueltas.'],
+ ['Combo pesa rusa','3 vueltas: 15 swings + 10 press de hombros + 20 crunch bicicleta','El swing sale de la cadera, no de los brazos.'],
+ ['EMOM navideño','8′: minuto impar 12 peso muerto rumano · minuto par 20 russian twist con peso','Cada minuto arrancás de nuevo; lo que sobra del minuto es descanso.'],
+ ['AMRAP de Nochebuena','7′: 6 thrusters + 8 V-ups + 20 saltos de tijera','Todas las vueltas que puedas en 7 minutos. ¡Anotá cuántas!'],
+ ['Gran reto del 24 🎄','2 vueltas: 24 skaters + 12 flexiones en pica + 24 elevaciones de piernas + 24 curl con press','¡El último! Por tiempo: tomá cuánto tardás y compartilo.'],
 ];
 const XMAS_REGALOS=[
- ['Finisher de plancha','1′ de plancha al terminar tu sesión','Cerrás el día con el abdomen a full.'],
- ['Reto de glúteos','30 puentes de glúteo seguidos','En la colchoneta, antes de irte.'],
- ['Sentadilla en la pared','1′ sostenida','La más difícil de aguantar… ¡vos podés!'],
- ['Escaladores','3 × 20″ con 10″ de pausa','Un mini Tabata para terminar arriba.'],
- ['Estiramiento de regalo','5′ de elongación completa','Tu cuerpo te lo va a agradecer mañana.'],
- ['Fondos en banco','2 × 12','Para los tríceps antes de irte.'],
- ['Plancha lateral','2 × 30″ por lado','Oblicuos de fiesta.'],
- ['Zancadas caminando','20 pasos','Recorré el gimnasio en zancadas.'],
- ['Hollow hold','3 × 20″','Abdomen en modo bote.'],
- ['Elevación de talones','3 × 20','Gemelos listos para bailar en las fiestas.'],
- ['Reto doble','10 sentadillas + 10 flexiones × 3','Sin parar, como regalo extra.'],
- ['¡Completaste los 12!','Elegí tu ejercicio favorito y hacé 1 serie extra 🎉','12 entrenamientos en diciembre. ¡Sos una genia!'],
+ ['Swing + plancha','3 vueltas: 12 swings con pesa rusa + 30″ de plancha alta','Cerrás el día con cadera y abdomen a full.'],
+ ['Goblet + remo','3 vueltas: 10 sentadillas goblet + 10 remos con mancuerna (5 + 5)','Espalda derecha en los dos.'],
+ ['AMRAP 4′','8 peso muerto rumano + 8 press de hombros','Todas las vueltas que puedas en 4 minutos.'],
+ ['Tabata express','3 vueltas: 20″ escaladores + 20″ sentadilla isométrica + 20″ descanso','Cortito pero intenso.'],
+ ['Zancadas + twist','2 vueltas: 10 zancadas caminando con mancuernas por pierna + 20 russian twist con disco','Torso derecho en las zancadas.'],
+ ['Empuje total','3 vueltas: 10 flexiones + 10 fondos en banco','Pecho y tríceps antes de irte.'],
+ ['Caminata del granjero','3 vueltas: 30 m con mancuernas pesadas + 20″ de plancha lateral por lado','Hombros abajo y abdomen firme al caminar.'],
+ ['Thrusters + V-ups','3 vueltas: 8 thrusters + 12 V-ups','Del piso al techo en un solo movimiento.'],
+ ['Escalera 2-4-6-8','Saltos al cajón + hip thrust con peso: 2, 4, 6 y 8 de cada uno','Subí la escalera sin cortar.'],
+ ['EMOM 6′','Minuto impar 12 step ups al cajón (6 + 6) · minuto par 15 elevaciones de piernas','Lo que sobra del minuto es descanso.'],
+ ['Skaters + curl con press','3 vueltas: 10 skaters por lado + 10 curl con press','Saltos laterales amplios y cayendo suave.'],
+ ['¡Gran final de los 12! 🎉','2 vueltas: 12 sentadillas con salto + 12 flexiones en pica + 12 hollow rocks + 12 peso muerto a una pierna (6 + 6)','12 entrenamientos en diciembre. ¡Sos una genia!'],
 ];
 function xmasToday(){ return window._xmasDate?new Date(window._xmasDate):new Date(); }
 function xmasActive(){ const d=xmasToday(); return (d.getMonth()===11)||(d.getMonth()===0&&d.getDate()<=6); }
@@ -6538,22 +6538,26 @@ async function xmasCanvas(mode,b){ const W=1080,H=1920; const c=document.createE
   { const g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,'#241A12'); g.addColorStop(1,'#0E0B09'); x.fillStyle=g; x.fillRect(0,0,W,H);
     for(let k=0;k<70;k++){ const sx=(k*197)%W, sy=(k*311)%1200, r=2+(k%4); x.fillStyle='rgba(242,236,224,'+(0.15+(k%5)*0.08)+')'; x.beginPath(); x.arc(sx,sy,r,0,Math.PI*2); x.fill(); } }
   if(ph){ /* foto enmarcada tipo polaroid, apenas inclinada */
-    const fw=640, fh=700; x.save(); x.translate(W/2,600); x.rotate(-0.035);
+    const fw=600, fh=620; x.save(); x.translate(W/2,540); x.rotate(-0.035);
     x.shadowColor='rgba(0,0,0,.6)'; x.shadowBlur=50; x.shadowOffsetY=18; x.fillStyle='#F2ECE0'; x.fillRect(-fw/2-26,-fh/2-26,fw+52,fh+120); x.shadowBlur=0; x.shadowOffsetY=0;
     x.beginPath(); x.rect(-fw/2,-fh/2,fw,fh); x.clip(); const s2=Math.max(fw/ph.width,fh/ph.height); x.drawImage(ph,-ph.width*s2/2,-ph.height*s2/2,ph.width*s2,ph.height*s2); x.restore();
-    x.save(); x.translate(W/2,600); x.rotate(-0.035); x.fillStyle='#17120E'; x.font='italic 700 40px '+ser; x.textAlign='center'; x.fillText(mode==='adv'?'Día '+b.n+' ✓':'Reto '+b.n+' ✓',0,fh/2+66); x.restore(); }
+    x.save(); x.translate(W/2,540); x.rotate(-0.035); x.fillStyle='#17120E'; x.font='italic 700 40px '+ser; x.textAlign='center'; x.fillText(mode==='adv'?'Día '+b.n+' ✓':'Reto '+b.n+' ✓',0,fh/2+66); x.restore(); }
   else { /* estrella dorada grande con el número */
-    const cx=W/2, cy=650, R1=270, R2=118; x.save(); x.shadowColor='rgba(255,210,122,.75)'; x.shadowBlur=90;
+    const cx=W/2, cy=600, R1=250, R2=110; x.save(); x.shadowColor='rgba(255,210,122,.75)'; x.shadowBlur=90;
     const gg=x.createLinearGradient(cx,cy-R1,cx,cy+R1); gg.addColorStop(0,'#FFE3A8'); gg.addColorStop(1,'#C9975E'); x.fillStyle=gg; x.beginPath();
     for(let k=0;k<10;k++){ const a=-Math.PI/2+k*Math.PI/5, rr=k%2?R2:R1; k?x.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr):x.moveTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr); } x.closePath(); x.fill(); x.restore();
     x.fillStyle='#17120E'; x.textAlign='center'; x.font='900 150px '+ser; x.fillText(String(b.n),cx,cy+62); }
   /* lucecitas arriba */
   x.strokeStyle='rgba(242,236,224,.5)'; x.lineWidth=3; x.beginPath(); for(let k=0;k<=W;k+=20){ const yy=60+Math.sin(k/90)*24; k?x.lineTo(k,yy):x.moveTo(k,yy); } x.stroke();
   for(let k=40;k<W;k+=90){ const yy=60+Math.sin(k/90)*24; x.fillStyle=['#E3C3A5','#F7E3CC','#D9534F','#FFFFFF'][(k/90|0)%4]; x.shadowColor=x.fillStyle; x.shadowBlur=24; x.beginPath(); x.ellipse(k,yy+22,13,19,0,0,Math.PI*2); x.fill(); } x.shadowBlur=0;
-  x.textAlign='center'; x.fillStyle=BE; x.font='800 40px '+sans; x.fillText(mode==='adv'?'🎄 RETO DE ADVIENTO · DÍA '+b.n:'🎄 DICIEMBRE TAFIT · RETO EXTRA '+b.n+'/12',W/2,1180);
-  let fs=110; x.font='900 '+fs+'px '+ser; while(x.measureText(b.r[0]).width>W-120&&fs>60){ fs-=6; x.font='900 '+fs+'px '+ser; } x.fillStyle=CR; x.fillText(b.r[0],W/2,1320);
-  const q=b.r[1]; let fq=56; x.font='700 '+fq+'px '+sans; while(x.measureText(q).width>W-120&&fq>34){ fq-=2; x.font='700 '+fq+'px '+sans; } x.fillStyle=BE; x.fillText(q,W/2,1420);
-  x.font='800 64px '+sans; x.fillStyle=CR; x.fillText('✅ ¡Hecho!',W/2,1560);
+  const wrap=function(t,font,maxW){ x.font=font; const ws=String(t).split(' '); const L=[]; let cur=''; ws.forEach(function(w){ const tt=cur?cur+' '+w:w; if(x.measureText(tt).width>maxW&&cur){ L.push(cur); cur=w; } else cur=tt; }); if(cur) L.push(cur); return L; };
+  let fT=100, tL=wrap(b.r[0],'900 '+fT+'px '+ser,W-140); while(tL.length>2&&fT>64){ fT-=6; tL=wrap(b.r[0],'900 '+fT+'px '+ser,W-140); }
+  let fQ=54, qL=wrap(b.r[1],'700 '+fQ+'px '+sans,W-150); while(qL.length>3&&fQ>36){ fQ-=2; qL=wrap(b.r[1],'700 '+fQ+'px '+sans,W-150); }
+  const lhT=Math.round(fT*1.08), lhQ=Math.round(fQ*1.25); const tot=60+tL.length*lhT+20+qL.length*lhQ+40+70; let y=1605-tot;
+  x.textAlign='center'; x.fillStyle=BE; x.font='800 40px '+sans; x.fillText(mode==='adv'?'🎄 RETO DE ADVIENTO · DÍA '+b.n:'🎄 DICIEMBRE TAFIT · RETO EXTRA '+b.n+'/12',W/2,y+40); y+=60;
+  x.fillStyle=CR; x.font='900 '+fT+'px '+ser; tL.forEach(function(l){ y+=lhT; x.fillText(l,W/2,y-Math.round(fT*0.12)); }); y+=20;
+  x.fillStyle=BE; x.font='700 '+fQ+'px '+sans; qL.forEach(function(l){ y+=lhQ; x.fillText(l,W/2,y-Math.round(fQ*0.25)); }); y+=40;
+  x.font='800 60px '+sans; x.fillStyle=CR; x.fillText('✅ ¡Hecho!',W/2,y+58);
   const logo=await loadImg('./logo-principal.png'); if(logo){ x.save(); x.beginPath(); x.arc(W/2,1700,62,0,Math.PI*2); x.clip(); x.drawImage(logo,W/2-62,1638,124,124); x.restore(); }
   x.fillStyle=BE; x.font='italic 700 44px '+ser; x.fillText('Entrenando con TaFiT',W/2,1835); return c; }
 async function xmasShare(){ const o=$('xmasBox'); if(!o) return; const b=xmasBoxes(o._mode)[o._i]; toast('Armando tu imagen…'); const c=await xmasCanvas(o._mode,b);
