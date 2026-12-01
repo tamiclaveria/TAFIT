@@ -842,6 +842,7 @@
   .xm-tip{font-size:13.5px;color:#5c5047;line-height:1.4;margin-bottom:12px}
   .xm-opts-h{font-size:12px;font-weight:800;color:#8a6f58;text-transform:uppercase;letter-spacing:.05em;margin:10px 0 4px}
   .xm-lugs{display:flex;gap:8px;margin:4px 0 8px}.xm-lug{flex:1;font:inherit;font-weight:800;font-size:14.5px;background:#fff;border:2px solid #eadfd2;border-radius:12px;padding:10px;cursor:pointer;color:#17120E}.xm-lug.on{border-color:#17120E;background:#F2ECE0}.xm-lug:disabled:not(.on){opacity:.45}
+  .xm-mems{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 10px}.xm-mems span{font-size:12.5px;font-weight:800;color:var(--mute,#8a6f58);margin-right:2px}.xm-mems button{font:inherit;font-weight:700;font-size:13.5px;border:2px solid #E3C3A5;background:#fff;color:#17120E;border-radius:999px;padding:7px 13px;cursor:pointer}.xm-mems button.on{background:#17120E;color:#F2ECE0;border-color:#17120E}
   .xm-opt{display:block;width:100%;text-align:left;font:inherit;background:#fff;border:2px solid #eadfd2;border-radius:12px;padding:9px 12px;margin:6px 0;cursor:pointer;color:#17120E}
   .xm-opt b{display:block;font-size:13px}.xm-opt span{display:block;font-size:13.5px;line-height:1.35;color:#5c5047;margin-top:2px}
   .xm-opt.on{border-color:#17120E;background:#F2ECE0}.xm-opt.on b::after{content:" ✓"}
@@ -1437,7 +1438,7 @@ function showUpdateBanner(){
   d.querySelector('button').addEventListener('click', async function(){ try{ if(typeof saveData==='function'&&active) await saveData(); }catch(e){} location.reload(); });
   document.body.appendChild(d);
 }
-const APP_VERSION='v8-168'; /* mantener SIEMPRE igual al CACHE de sw.js — se muestra en Ajustes para poder confirmar a simple vista si un dispositivo ya bajó la última versión.
+const APP_VERSION='v8-169'; /* mantener SIEMPRE igual al CACHE de sw.js — se muestra en Ajustes para poder confirmar a simple vista si un dispositivo ya bajó la última versión.
   07/10/2026: esto quedó pisado en 'v8-91' durante varias subidas (hasta la v8-102) sin que nadie lo notara — o sea que el número de versión en Ajustes
   NO SIRVIÓ para confirmar nada en todo ese tiempo. De acá en adelante, cada vez que se sube un zip nuevo, bumpear este valor Y el CACHE de sw.js juntos, al mismo número. */
 let fireSync=()=>{},fireDel=()=>{};
@@ -5677,7 +5678,8 @@ function renderChrome(){
   const unlockedStudentTabs=hasRoutine?[['app','App'],['trans','Transcripta'],['fotos','Fotos']]:[];
   unlockedStudentTabs.push(['chat','Chat']);
   if(hasInforme&&hasRoutine) unlockedStudentTabs.push(['resumen','Informe']);
-  const tabs = locked ? lockedTabs.concat(formTabs) : trainer ? [['app','App'],['chat','Chat'],['trans','Transcripta'],['fotos','Fotos'],['asis','Asistencia'],['pagos','Pagos'],['edit','Editar'],['rep','Informe']].concat(formTabs) : unlockedStudentTabs.concat(formTabs);
+  if(xmasActive()&&xmasPres()){ [lockedTabs,unlockedStudentTabs].forEach(function(T){ T.splice(T[0]&&T[0][0]==='app'?1:0,0,['xmas','Adviento']); }); }
+  const tabs = locked ? lockedTabs.concat(formTabs) : trainer ? [['app','App']].concat(xmasActive()&&xmasPres()?[['xmas','Adviento']]:[]).concat([['chat','Chat'],['trans','Transcripta'],['fotos','Fotos'],['asis','Asistencia'],['pagos','Pagos'],['edit','Editar'],['rep','Informe']]).concat(formTabs) : unlockedStudentTabs.concat(formTabs);
   /* si la pestaña actual quedó afuera (ej: estaba en 'app' y este alumno no tiene
      rutina), la mandamos a la primera pestaña que sí exista para este alumno. */
   /* 07/10/2026: el Informe de la profe ('resumen') se abre desde Editar → "Generar informe"
@@ -5686,7 +5688,7 @@ function renderChrome(){
   if(!tabs.find(t=>t[0]===tab)&&!(trainer&&tab==='resumen')) tab=tabs.length?tabs[0][0]:'app';
   /* un ícono chiquito arriba de cada palabra ayuda a distinguirlas de un vistazo sin
      tener que leer letra por letra — sobre todo con varias pestañas juntas (profe). */
-  const NAV_ICONS={app:'💪',trans:'📖',fotos:'📸',asis:'📋',pagos:'💰',edit:'✏️',rep:'📊',resumen:'📊',acuerdo:'📄',anamnesis:'📝',chat:'💬'};
+  const NAV_ICONS={xmas:'🎄',app:'💪',trans:'📖',fotos:'📸',asis:'📋',pagos:'💰',edit:'✏️',rep:'📊',resumen:'📊',acuerdo:'📄',anamnesis:'📝',chat:'💬'};
   const chatUn=unseenChatCount();
   $('nav').innerHTML=tabs.map(([k,l])=>`<button data-act="tab" data-tab="${k}" class="${k===tab?'active':''}"><span class="navico">${NAV_ICONS[k]||''}${k==='chat'&&chatUn>0?'<span class="navdot"></span>':''}</span><span class="navlbl">${l}</span></button>`).join('');
   /* con varias pestañas (App/Transcripta/Fotos/Asistencia/Pagos/Editar/Informe) para la
@@ -5758,6 +5760,7 @@ function render(){
   else if(tab==='asis') renderAsistencia();
   else if(tab==='pagos') renderPagos();
   else if(tab==='chat') renderChat();
+  else if(tab==='xmas') renderXmasTab();
   else if(tab==='edit') renderEdit();
   else if(tab==='resumen') renderResumen();
   else if(tab==='acuerdo') renderFormTab('acuerdo');
@@ -6517,9 +6520,18 @@ const XMAS_CASA={
 };
 function xmasToday(){ return window._xmasDate?new Date(window._xmasDate):new Date(); }
 function xmasActive(){ const d=xmasToday(); return (d.getMonth()===11)||(d.getMonth()===0&&d.getDate()<=6); }
-function xmasKey(){ return 'u'; }
-function xmasSt(){ const st=DB.students[active]; if(!st) return {}; const x=st.xmas||{}; return x[xmasKey()]||{}; }
-async function xmasSet(fn){ const st=DB.students[active]; if(!st) return; const x=cp(st.xmas||{}); const k=xmasKey(); x[k]=x[k]||{}; fn(x[k]); st.xmas=x; await saveDB(); }
+/* 01/12/2026: cada integrante de un dúo/grupo junta sus propias estrellas (usa la columna elegida, `member`).
+   Lo que se marcó antes como 'u' pasa a la primera integrante. */
+function xmasKey(){ return isDuo()?'m'+(member||0):'u'; }
+/* alumnos presenciales (tarifa por hora, no virtual): el calendario va en su propia pestaña 🎄 Adviento,
+   aparte de la rutina donde la profe anota los pesos. */
+function xmasPres(){ const st=DB.students[active]; if(!st) return false; let c=st.cobro; if(c&&c.parteDe&&DB.students[c.parteDe]) c=DB.students[c.parteDe].cobro; return !!(c&&c.tipo!=='virtual'&&(+c.precio||+c.fijo)); }
+function xmasMemsHTML(){ if(!isDuo()) return ''; const ms=membersOf(); return `<div class="xm-mems"><span>¿Quién sos?</span>${ms.map(function(n,i){ return `<button type="button" class="${i===(member||0)?'on':''}" data-act="xmasMem" data-m="${i}">${esc(n)}</button>`; }).join('')}</div>`; }
+function renderXmasTab(){ const m=$('main'); m.innerHTML=''; xmasDecor();
+  if(!xmasActive()){ m.innerHTML='<div class="card" style="text-align:center;padding:24px">🎄 El Calendario de Adviento se abre en diciembre.</div>'; return; }
+  const w=document.createElement('div'); w.id='xmasWrap'; w.innerHTML=xmasMemsHTML()+xmasCardHTML().replace('<details class="tacc xm-card"','<details open class="tacc xm-card"'); m.appendChild(w); }
+function xmasSt(){ const st=DB.students[active]; if(!st) return {}; const x=st.xmas||{}; const k=xmasKey(); return x[k]||(k==='m0'?x.u:null)||{}; }
+async function xmasSet(fn){ const st=DB.students[active]; if(!st) return; const x=cp(st.xmas||{}); const k=xmasKey(); x[k]=x[k]||(k==='m0'&&x.u?cp(x.u):{}); fn(x[k]); st.xmas=x; await saveDB(); }
 function xmasDecLogs(){ const y=xmasToday().getFullYear()-(xmasToday().getMonth()===0?1:0); return LOGS.filter(function(l){ const d=new Date(l.date); return d.getFullYear()===y&&d.getMonth()===11; }).length; }
 function xmasBoxes(mode){ const d=xmasToday(); const day=d.getMonth()===11?d.getDate():31;
   if(mode==='adv') return XMAS_RETOS.map(function(r,i){ return {i:i,n:i+1,r:r,casa:XMAS_CASA[i]||null,open:i+1<=Math.min(24,day)}; });
@@ -6527,17 +6539,17 @@ function xmasBoxes(mode){ const d=xmasToday(); const day=d.getMonth()===11?d.get
 function xmasCardHTML(){ if(!xmasActive()||!active||!DB.students[active]) return '';
   const S=xmasSt(); const mode=S.mode; const done=S.done||{}; const dd=xmasToday(); const daysTo=Math.max(0,Math.ceil((new Date(dd.getFullYear(),11,25)-new Date(dd.getFullYear(),dd.getMonth(),dd.getDate()))/864e5));
   const cd=dd.getMonth()===11&&daysTo>0?`<span class="xm-cd">✨ Faltan ${daysTo} día${daysTo===1?'':'s'} para Navidad</span>`:dd.getMonth()===11&&daysTo===0?'<span class="xm-cd">🎄 ¡Feliz Navidad!</span>':'<span class="xm-cd">✨ ¡Feliz año nuevo!</span>';
-  if(!mode) return `<details class="tacc xm-card" open><summary><span>🎄 Diciembre TaFiT</span>${cd}<span class="tchev">▾</span></summary><div class="tacc-body"><p class="xm-intro">Este mes se desbloquean retos sorpresa para que te muevas un poquito más. Sin burpees, prometido 😉. El reto va <b>al final del entrenamiento</b> y, si entrenás con tu rutina virtual, es <b>optativo</b>. Elegí cómo querés jugar:</p>
+  if(!mode) return `<details class="tacc xm-card" open><summary><span>🎄 Diciembre TaFiT</span>${cd}<span class="tchev">▾</span></summary><div class="tacc-body"><p class="xm-intro">Este mes se desbloquean retos sorpresa para que te muevas un poquito más. Sin burpees, prometido 😉. ${xmasPres()?'Hacelo <b>al final de la clase</b> o en casa, es <b>optativo</b>':'El reto va <b>al final del entrenamiento</b> y, si entrenás con tu rutina virtual, es <b>optativo</b>'}. Elegí cómo querés jugar:</p>
     <button type="button" class="xm-mode" data-act="xmasMode" data-v="adv"><b>📅 Calendario de Adviento</b><small>Un reto nuevo cada día hasta Navidad, de 1 a 10 minutos. Los más largos tienen versión exprés.</small></button>
-    <button type="button" class="xm-mode" data-act="xmasMode" data-v="tr"><b>🏋️ Por entrenamiento</b><small>Cada vez que terminás una sesión se desbloquea un reto extra para cerrar el entrenamiento. 12 para completar en diciembre.</small></button></div></details>`;
+    <button type="button" class="xm-mode" data-act="xmasMode" data-v="tr"><b>🏋️ Por entrenamiento</b><small>${xmasPres()?'Cada clase que tu profe te anota desbloquea un reto extra para cerrar el entrenamiento.':'Cada vez que terminás una sesión se desbloquea un reto extra para cerrar el entrenamiento.'} 12 para completar en diciembre.</small></button></div></details>`;
   const B=xmasBoxes(mode); const nDone=B.filter(function(b){ return done[mode+b.i]; }).length;
-  const nextI=B.findIndex(function(b){ return b.open&&!done[mode+b.i]; });
+  let nextI=B.findIndex(function(b){ return b.open&&!done[mode+b.i]; }); if(mode==='adv'&&dd.getMonth()===11&&dd.getDate()<=24&&!done['adv'+(dd.getDate()-1)]) nextI=dd.getDate()-1;
   const boxes=B.map(function(b){ const ok=done[mode+b.i]; const today=mode==='adv'&&b.n===dd.getDate()&&dd.getMonth()===11;
     return `<button type="button" class="xm-box${ok?' done':b.open?' open':''}${today?' today':''}" ${b.open?`data-act="xmasOpen" data-i="${b.i}"`:'disabled'} aria-label="Reto ${b.n}">${ok?'⭐':b.open?'✨':'🔒'}<i>${b.n}</i></button>`; }).join('');
   const sub=mode==='adv'?'Calendario de Adviento':'Un reto por entrenamiento';
   return `<details class="tacc xm-card"${(window._xmasOpen!==undefined?window._xmasOpen:nextI>=0)?' open':''} data-xm="1"><summary><span>🎄 ${sub} <small>⭐ ${nDone}/${B.length}</small></span>${cd}<span class="tchev">▾</span></summary><div class="tacc-body">
     ${nextI>=0?`<button type="button" class="xm-next" data-act="xmasOpen" data-i="${nextI}">✨ Ver ${mode==='adv'?'el reto del día '+B[nextI].n:'tu reto nuevo'}</button>`:mode==='tr'&&nDone<B.length?'<p class="xm-intro">Terminá tu próxima sesión y se desbloquea otro reto ✨</p>':nDone===B.length?'<p class="xm-intro">🌟 ¡Completaste todas! Sos una genia.</p>':''}
-    <div class="xm-grid${mode==='tr'?' tr':''}">${boxes}</div><p class="xm-note">📲 El reto va al final del entrenamiento · optativo si entrenás virtual</p>
+    <div class="xm-grid${mode==='tr'?' tr':''}">${boxes}</div><p class="xm-note">${xmasPres()?'📲 Hacelo al final de la clase o en casa · es optativo':'📲 El reto va al final del entrenamiento · optativo si entrenás virtual'}</p>
     <button type="button" class="ses-link" data-act="xmasMode" data-v="${mode==='adv'?'tr':'adv'}">Cambiar a ${mode==='adv'?'🏋️ por entrenamiento':'📅 calendario de Adviento'}</button></div></details>`; }
 function xmasQ(b,lv,lug){ const ex=b.r[3]&&lv!=='d'; if(lug==='c'&&b.casa) return ex?(b.casa[1]||b.casa[0]):b.casa[0]; return ex?b.r[3]:b.r[1]; }
 function xmasOptsHTML(b,lv,locked,lug){ let h='';
@@ -6551,14 +6563,14 @@ function xmasOpenBox(i,lvSel){ const S=xmasSt(); const mode=S.mode; if(!mode) re
   const lvSaved=((S.lv||{})[mode+i]); const lv=lvSaved||lvSel||'f'; const lug=((S.lg||{})[mode+i])||window._xmLug||S.lug||'g'; const keepPh=o.style.display==='flex'&&o._i===i;
   o.style.display='flex'; o._i=i; o._mode=mode; o._lv=lv; o._lug=lug; if(!keepPh) window._xmPhoto=null;
   o.innerHTML=`<div class="sp-box xm-pop"><div class="xm-gift">${mode==='adv'?'🎄':'💪'}</div><div class="xm-lbl">${mode==='adv'?'Reto de Adviento · Día '+b.n:'Reto extra · '+b.n+' de 12'}</div>
-    <div class="xm-t">${esc(b.r[0])}</div>${xmasOptsHTML(b,lv,!!done,lug)}<div class="xm-tip">${esc(b.r[2])}</div><div class="xm-virt">📲 Va <b>al final</b> del entrenamiento. Si entrenás con tu rutina virtual, es <b>optativo</b>${mode==='adv'?'. Los días que no entrenás, hacelo cuando quieras. ¿En casa? Elegí 🏠 Casa cuando el reto use material.':'.'}</div>
+    <div class="xm-t">${esc(b.r[0])}</div>${xmasOptsHTML(b,lv,!!done,lug)}<div class="xm-tip">${esc(b.r[2])}</div>${xmasPres()?`<div class="xm-virt">📲 Hacelo <b>al final de la clase</b> o en casa los otros días. Es <b>optativo</b>. ¿En casa? Elegí 🏠 Casa cuando el reto use material.</div>`:`<div class="xm-virt">📲 Va <b>al final</b> del entrenamiento. Si entrenás con tu rutina virtual, es <b>optativo</b>${mode==='adv'?'. Los días que no entrenás, hacelo cuando quieras. ¿En casa? Elegí 🏠 Casa cuando el reto use material.':'.'}</div>`}
     ${done?'<div class="xm-ok">⭐ ¡Ya lo hiciste!</div>':`<button type="button" class="ses-go" data-act="xmasDone">✅ ¡Lo hice!</button>`}
     <div class="xm-share"><label class="xm-photo">📷 Sumar mi foto (opcional)<input type="file" accept="image/*" data-chg="xmasPhoto" hidden></label><span id="xmPh" class="xm-ph">${keepPh&&window._xmPhoto?'✓ Foto lista':''}</span>
     <button type="button" class="story-dl" data-act="xmasShare">📤 Compartir en historias</button></div>
     <button type="button" class="ses-link" data-act="xmasClose">Cerrar</button></div>`;
   if(!keepPh) try{ sesVib([60,40,60]); }catch(e){} }
 async function xmasDone(){ const o=$('xmasBox'); if(!o) return; const i=o._i, mode=o._mode; await xmasSet(function(s){ s.done=s.done||{}; s.done[mode+i]=new Date().toISOString(); if(xmasBoxes(mode)[i].r[3]){ s.lv=s.lv||{}; s.lv[mode+i]=o._lv||'f'; } if(xmasBoxes(mode)[i].casa){ s.lg=s.lg||{}; s.lg[mode+i]=o._lug||'g'; s.lug=o._lug||'g'; } });
-  xmasStars(); toast('⭐ ¡Estrella ganada!','ok'); xmasOpenBox(i); renderApp(); }
+  xmasStars(); toast('⭐ ¡Estrella ganada!','ok'); xmasOpenBox(i); render(); }
 function xmasPhoto(inp){ const f=inp.files&&inp.files[0]; if(!f) return; const r=new FileReader(); r.onload=function(){ const im=new Image(); im.onload=function(){ window._xmPhoto=im; const s=$('xmPh'); if(s) s.textContent='✓ Foto lista'; }; im.src=r.result; }; r.readAsDataURL(f); }
 async function xmasCanvas(mode,b){ const W=1080,H=1920; const c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d');
   try{ await document.fonts.load('900 120px "Playfair Display"'); }catch(e){}
@@ -6701,7 +6713,7 @@ function renderApp(){
   }
   const pw=document.createElement('div'); pw.className='progwrap'; pw.innerHTML=`<div class="progbar"><i id="prog"></i></div><div class="proglbl" id="proglbl"></div>`; m.appendChild(pw);
   xmasDecor();
-  { const xh=xmasCardHTML(); if(xh){ const xw=document.createElement('div'); xw.id='xmasWrap'; xw.innerHTML=xh; const f0=m.querySelector('.hoy-card,.today-card')||m.children[1]; if(f0&&f0.parentNode===m) m.insertBefore(xw,f0); else m.appendChild(xw); const d=xw.querySelector('details[data-xm]'); if(d) d.addEventListener('toggle',function(){ window._xmasOpen=d.open; }); } }
+  { const xh=xmasPres()?'':xmasCardHTML(); if(xh){ const xw=document.createElement('div'); xw.id='xmasWrap'; xw.innerHTML=xmasMemsHTML()+xh; const f0=m.querySelector('.hoy-card,.today-card')||m.children[1]; if(f0&&f0.parentNode===m) m.insertBefore(xw,f0); else m.appendChild(xw); const d=xw.querySelector('details[data-xm]'); if(d) d.addEventListener('toggle',function(){ window._xmasOpen=d.open; }); } }
 
   if(isSesDay(r[day])){ pw.style.display='none'; renderSesDay(m,r[day]);
     const ob=document.createElement('div'); ob.className='ex obs-card'; ob.innerHTML=`<h3><span class="num">✎</span>¿Cómo te sentiste?</h3><textarea data-chg="obs" placeholder="Ej: me costó la última serie, hacía calor…">${esc(CACHE[OBSK()]||'')}</textarea>`; m.appendChild(ob);
@@ -11233,9 +11245,10 @@ document.addEventListener('click',e=>{
     case 'exFb': exFb(+el.dataset.i,+(el.dataset.m||0),el.dataset.v); break;
     case 'stepCell': stepCell(el); break;
     case 'sesStory': sesStory(); break;
-    case 'xmasMode': { const v=el.dataset.v; xmasSet(function(x){ x.mode=v; }).then(function(){ window._xmasOpen=true; toast(v==='adv'?'📅 ¡Un reto nuevo cada día!':'🏋️ Cada entrenamiento desbloquea un reto','ok'); renderApp(); }); } break;
+    case 'xmasMode': { const v=el.dataset.v; xmasSet(function(x){ x.mode=v; }).then(function(){ window._xmasOpen=true; toast(v==='adv'?'📅 ¡Un reto nuevo cada día!':'🏋️ Cada entrenamiento desbloquea un reto','ok'); render(); }); } break;
     case 'xmasOpen': xmasOpenBox(+el.dataset.i); break;
     case 'xmasLug': { const o=$('xmasBox'); window._xmLug=el.dataset.v; if(o){ const k=o._lv; xmasOpenBox(o._i,k); } } break;
+    case 'xmasMem': member=+el.dataset.m; try{ savePos(); }catch(e){} render(); break;
     case 'xmasLvl': { const o=$('xmasBox'); if(o) xmasOpenBox(o._i,el.dataset.v); } break;
     case 'xmasDone': xmasDone(); break;
     case 'xmasShare': xmasShare(); break;
