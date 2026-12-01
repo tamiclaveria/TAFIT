@@ -6534,7 +6534,7 @@ function xmasOpenBox(i,lvSel){ const S=xmasSt(); const mode=S.mode; if(!mode) re
   const lvSaved=((S.lv||{})[mode+i]); const lv=lvSaved||lvSel||'f'; const keepPh=o.style.display==='flex'&&o._i===i;
   o.style.display='flex'; o._i=i; o._mode=mode; o._lv=lv; if(!keepPh) window._xmPhoto=null;
   o.innerHTML=`<div class="sp-box xm-pop"><div class="xm-gift">${mode==='adv'?'🎄':'💪'}</div><div class="xm-lbl">${mode==='adv'?'Reto de Adviento · Día '+b.n:'Reto extra · '+b.n+' de 12'}</div>
-    <div class="xm-t">${esc(b.r[0])}</div>${xmasOptsHTML(b,lv,!!done)}<div class="xm-tip">${esc(b.r[2])}</div><div class="xm-virt">📲 Va <b>al final</b> del entrenamiento. Si entrenás con tu rutina virtual, es <b>optativo</b>${mode==='adv'?'. Los días que no entrenás, hacelo cuando quieras.':'.'}</div>
+    <div class="xm-t">${esc(b.r[0])}</div>${xmasOptsHTML(b,lv,!!done)}<div class="xm-tip">${esc(b.r[2])}</div><div class="xm-virt">📲 Va <b>al final</b> del entrenamiento. Si entrenás con tu rutina virtual, es <b>optativo</b>${mode==='adv'?'. Los días que no entrenás, hacelo cuando quieras. ¿En casa? Rebuscátela: bidones de agua, una mochila con libros o una silla firme.':'.'}</div>
     ${done?'<div class="xm-ok">⭐ ¡Ya lo hiciste!</div>':`<button type="button" class="ses-go" data-act="xmasDone">✅ ¡Lo hice!</button>`}
     <div class="xm-share"><label class="xm-photo">📷 Sumar mi foto (opcional)<input type="file" accept="image/*" data-chg="xmasPhoto" hidden></label><span id="xmPh" class="xm-ph">${keepPh&&window._xmPhoto?'✓ Foto lista':''}</span>
     <button type="button" class="story-dl" data-act="xmasShare">📤 Compartir en historias</button></div>
