@@ -805,6 +805,45 @@
   details.tcycle .tchev{color:var(--niebla);font-size:14px;transition:transform .2s;flex:none}
   details.tcycle[open] .tchev{transform:rotate(180deg)}
   details.tcycle .tcycle-body{padding:0 12px 14px}
+  /* Diciembre TaFiT 🎄 */
+  body.xmas header{position:relative}
+  body.xmas header::after{content:"";position:absolute;left:0;right:0;bottom:-9px;height:16px;pointer-events:none;z-index:5;
+    background:radial-gradient(circle at 8px 9px,#FFD27A 0 3.5px,transparent 5px) 0 0/48px 16px,radial-gradient(circle at 32px 9px,#F2ECE0 0 3.5px,transparent 5px) 0 0/48px 16px;animation:xmTw 1.6s steps(2) infinite;filter:drop-shadow(0 0 4px rgba(255,210,122,.9))}
+  body.xmas header::before{content:"";position:absolute;left:0;right:0;bottom:-2px;height:1px;background:rgba(227,195,165,.45);pointer-events:none}
+  @keyframes xmTw{0%{opacity:1}50%{opacity:.45}}
+  @media (prefers-reduced-motion:reduce){body.xmas header::after{animation:none}}
+  .xm-snow{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9999}
+  #xmasWrap{margin:6px 0 12px}
+  details.xm-card{background:linear-gradient(160deg,#241A12,#17120E);color:#F2ECE0;border-radius:16px;border:1px solid rgba(227,195,165,.35);box-shadow:0 6px 18px rgba(23,18,14,.25);overflow:hidden}
+  details.xm-card summary{flex-wrap:wrap;gap:4px;font-weight:800;font-size:16px}
+  details.xm-card summary small{color:#E3C3A5;font-weight:700;margin-left:4px}
+  details.xm-card .tchev{color:#E3C3A5}
+  .xm-cd{flex-basis:100%;order:3;font-size:12.5px;font-weight:600;color:#E3C3A5}
+  .xm-intro{font-size:14px;line-height:1.45;color:#e9dfd2;margin:0 0 10px}
+  .xm-mode{display:block;width:100%;text-align:left;background:#F2ECE0;color:#17120E;border:none;border-radius:12px;padding:12px 14px;margin:8px 0;font:inherit;cursor:pointer}
+  .xm-mode b{display:block;font-size:15px}.xm-mode small{display:block;font-size:12.5px;color:#5c5047;margin-top:3px;line-height:1.35}
+  .xm-next{display:block;width:100%;background:#E3C3A5;color:#17120E;border:none;border-radius:12px;padding:12px;font:inherit;font-weight:800;font-size:15px;margin-bottom:12px;cursor:pointer;animation:xmPulse 2s ease-in-out infinite}
+  @keyframes xmPulse{50%{box-shadow:0 0 0 6px rgba(227,195,165,.18)}}
+  .xm-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:8px}
+  .xm-box{position:relative;aspect-ratio:1;border-radius:10px;border:1px solid rgba(227,195,165,.25);background:rgba(242,236,224,.06);color:#F2ECE0;font-size:18px;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+  .xm-box i{position:absolute;top:2px;left:4px;font-style:normal;font-size:9.5px;font-weight:700;color:#E3C3A5}
+  .xm-box:disabled{opacity:.38;cursor:default;font-size:13px}
+  .xm-box.open{background:rgba(227,195,165,.18);border-color:#E3C3A5}
+  .xm-box.done{background:#E3C3A5;color:#17120E}.xm-box.done i{color:#17120E}
+  .xm-box.today{box-shadow:0 0 0 2px #FFD27A}
+  details.xm-card .ses-link{color:#E3C3A5}
+  .xm-pop{text-align:center;max-width:360px}
+  .xm-gift{font-size:56px;animation:xmPop .5s cubic-bezier(.3,1.6,.5,1)}
+  @keyframes xmPop{from{transform:scale(.3) rotate(-15deg);opacity:0}}
+  .xm-lbl{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#8a6f58;margin-top:4px}
+  .xm-t{font-family:"Playfair Display",Georgia,serif;font-weight:900;font-size:24px;line-height:1.15;margin:8px 0 4px;color:#17120E}
+  .xm-q{font-size:17px;font-weight:800;color:#17120E;background:#F2ECE0;border-radius:10px;padding:8px;margin:8px 0}
+  .xm-tip{font-size:13.5px;color:#5c5047;line-height:1.4;margin-bottom:12px}
+  .xm-ok{font-weight:800;color:#8a6f58;margin:8px 0}
+  .xm-share{border-top:1px solid #eadfd2;margin-top:12px;padding-top:10px;display:flex;flex-direction:column;gap:8px;align-items:center}
+  .xm-photo{font-size:13.5px;font-weight:700;color:#17120E;border:1px dashed #c9ad92;border-radius:10px;padding:8px 12px;cursor:pointer}
+  .xm-ph{font-size:12px;color:#8a6f58;font-weight:700}
+  .xm-share .story-dl{width:100%;border:none;font:inherit;font-weight:800;cursor:pointer}
   details.tacc{padding:0}
   details.tacc summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:14px 16px}
   details.tacc summary::-webkit-details-marker{display:none}
@@ -1389,7 +1428,7 @@ function showUpdateBanner(){
   d.querySelector('button').addEventListener('click', async function(){ try{ if(typeof saveData==='function'&&active) await saveData(); }catch(e){} location.reload(); });
   document.body.appendChild(d);
 }
-const APP_VERSION='v8-165'; /* mantener SIEMPRE igual al CACHE de sw.js — se muestra en Ajustes para poder confirmar a simple vista si un dispositivo ya bajó la última versión.
+const APP_VERSION='v8-167'; /* mantener SIEMPRE igual al CACHE de sw.js — se muestra en Ajustes para poder confirmar a simple vista si un dispositivo ya bajó la última versión.
   07/10/2026: esto quedó pisado en 'v8-91' durante varias subidas (hasta la v8-102) sin que nadie lo notara — o sea que el número de versión en Ajustes
   NO SIRVIÓ para confirmar nada en todo ese tiempo. De acá en adelante, cada vez que se sube un zip nuevo, bumpear este valor Y el CACHE de sw.js juntos, al mismo número. */
 let fireSync=()=>{},fireDel=()=>{};
@@ -6408,6 +6447,124 @@ function maybeCycleWelcome(){ if(trainer||!active||!locked) return; /* solo en e
   if(Date.now()-Date.parse(st.cycleStart)>21*864e5) { try{ localStorage.setItem(k,st.cycleStart); }catch(e){} return; } /* ciclos viejos: no molestar */
   const h=cycleWelcomeHTML(); if(!h) return; let o=$('cycleWelcome'); if(!o){ o=document.createElement('div'); o.id='cycleWelcome'; o.className='ses-player'; document.body.appendChild(o); }
   o.innerHTML=h; o.style.display='flex'; o._k=k; }
+/* 01/12/2026 (Tami): "Diciembre TaFiT". Del 1/12 al 6/1 la app se viste de fiesta (lucecitas doradas y copos,
+   sin verdes) y el alumno elige cómo jugar:
+   · 📅 Calendario de Adviento: 24 cajitas, una por día, con un mini reto de 2–5′ para moverse todos los días.
+   · 🏋️ Por entrenamiento: una cajita sorpresa por cada sesión que cierra en diciembre (12 en total).
+   Sin burpees. Cada reto se puede marcar como hecho y compartir (con foto propia si quiere; la foto no se
+   guarda ni se sube, solo arma la imagen en su celular). Las estrellas quedan en su ficha (st.xmas). */
+const XMAS_RETOS=[
+ ['Sentadilla en la pared','45″ sostenida','Espalda pegada a la pared y rodillas a 90°. ¿Te animás a 1′?'],
+ ['Plancha con toques de hombro','20 toques','Cadera quieta: que no se balancee al tocar el hombro.'],
+ ['Zancadas alternadas','20 en total','La rodilla de atrás baja cerca del piso, torso derecho.'],
+ ['Puente de glúteo a una pierna','12 + 12','Apretá el glúteo 2″ arriba en cada repetición.'],
+ ['Escaladores','40″ sin parar','Rodillas al pecho rápido, manos debajo de los hombros.'],
+ ['Fondos de tríceps en silla','15','Codos hacia atrás, bajá hasta 90°.'],
+ ['Superman con pausa','12 (2″ arriba)','Boca abajo, levantá brazos y piernas a la vez.'],
+ ['Sentadillas lentas','15 bajando en 3″','Bajá contando 1-2-3 y subí con fuerza.'],
+ ['Plancha lateral','30″ por lado','Cadera arriba, el cuerpo en una línea.'],
+ ['Saltos de tijera','50','Si preferís sin impacto: abrí y cerrá dando pasos.'],
+ ['Flexiones','12 (o con rodillas)','Cuerpo en bloque, pecho cerca del piso.'],
+ ['Estocada búlgara en silla','10 + 10','Pie de atrás sobre la silla, bajá derecho.'],
+ ['Hollow hold','30″','Espalda baja pegada al piso, brazos y piernas estirados.'],
+ ['Elevación de talones a una pierna','15 + 15','Subí bien alto y bajá lento. Apoyate en la pared.'],
+ ['Sentadilla sumo con pulsos','20 pulsos','Pies abiertos, bajá y hacé rebotes cortos abajo.'],
+ ['Plancha','1′','Abdomen firme y glúteos apretados. ¡Un minuto entero!'],
+ ['Skipping en el lugar','45″','Rodillas arriba y brazos activos.'],
+ ['Dead bug','20 en total','Brazo y pierna contrarios, espalda pegada al piso.'],
+ ['Subidas al escalón o silla','15 + 15','Empujá con el pie de arriba, sin impulsarte con el de abajo.'],
+ ['Combo navideño','2 vueltas: 10 sentadillas + 10 flexiones + 20 escaladores','Sin parar entre ejercicios; descansá 1′ entre vueltas.'],
+ ['Sentadilla isométrica + pulsos','30″ abajo + 10 pulsos','Quedate abajo 30″ y terminá con 10 rebotes cortos.'],
+ ['Plancha inversa','30″','Sentado, manos atrás, levantá la cadera y sostené.'],
+ ['Escalera de sentadillas','1 → 10 (55 en total)','1 sentadilla, descanso de 5″, 2 sentadillas… hasta 10.'],
+ ['Gran reto de Nochebuena 🎄','3 vueltas: 15 sentadillas + 10 zancadas por pierna + 30″ de plancha','¡El último! Hacelo en familia o con amigas.'],
+];
+const XMAS_REGALOS=[
+ ['Finisher de plancha','1′ de plancha al terminar tu sesión','Cerrás el día con el abdomen a full.'],
+ ['Reto de glúteos','30 puentes de glúteo seguidos','En la colchoneta, antes de irte.'],
+ ['Sentadilla en la pared','1′ sostenida','La más difícil de aguantar… ¡vos podés!'],
+ ['Escaladores','3 × 20″ con 10″ de pausa','Un mini Tabata para terminar arriba.'],
+ ['Estiramiento de regalo','5′ de elongación completa','Tu cuerpo te lo va a agradecer mañana.'],
+ ['Fondos en banco','2 × 12','Para los tríceps antes de irte.'],
+ ['Plancha lateral','2 × 30″ por lado','Oblicuos de fiesta.'],
+ ['Zancadas caminando','20 pasos','Recorré el gimnasio en zancadas.'],
+ ['Hollow hold','3 × 20″','Abdomen en modo bote.'],
+ ['Elevación de talones','3 × 20','Gemelos listos para bailar en las fiestas.'],
+ ['Reto doble','10 sentadillas + 10 flexiones × 3','Sin parar, como regalo extra.'],
+ ['¡Completaste los 12!','Elegí tu ejercicio favorito y hacé 1 serie extra 🎉','12 entrenamientos en diciembre. ¡Sos una genia!'],
+];
+function xmasToday(){ return window._xmasDate?new Date(window._xmasDate):new Date(); }
+function xmasActive(){ const d=xmasToday(); return (d.getMonth()===11)||(d.getMonth()===0&&d.getDate()<=6); }
+function xmasKey(){ return 'u'; }
+function xmasSt(){ const st=DB.students[active]; if(!st) return {}; const x=st.xmas||{}; return x[xmasKey()]||{}; }
+async function xmasSet(fn){ const st=DB.students[active]; if(!st) return; const x=cp(st.xmas||{}); const k=xmasKey(); x[k]=x[k]||{}; fn(x[k]); st.xmas=x; await saveDB(); }
+function xmasDecLogs(){ const y=xmasToday().getFullYear()-(xmasToday().getMonth()===0?1:0); return LOGS.filter(function(l){ const d=new Date(l.date); return d.getFullYear()===y&&d.getMonth()===11; }).length; }
+function xmasBoxes(mode){ const d=xmasToday(); const day=d.getMonth()===11?d.getDate():31;
+  if(mode==='adv') return XMAS_RETOS.map(function(r,i){ return {i:i,n:i+1,r:r,open:i+1<=Math.min(24,day)}; });
+  const nTr=xmasDecLogs(); return XMAS_REGALOS.map(function(r,i){ return {i:i,n:i+1,r:r,open:i<nTr}; }); }
+function xmasCardHTML(){ if(!xmasActive()||!active||!DB.students[active]) return '';
+  const S=xmasSt(); const mode=S.mode; const done=S.done||{}; const dd=xmasToday(); const daysTo=Math.max(0,Math.ceil((new Date(dd.getFullYear(),11,25)-new Date(dd.getFullYear(),dd.getMonth(),dd.getDate()))/864e5));
+  const cd=dd.getMonth()===11&&daysTo>0?`<span class="xm-cd">🎁 Faltan ${daysTo} día${daysTo===1?'':'s'} para Navidad</span>`:dd.getMonth()===11&&daysTo===0?'<span class="xm-cd">🎄 ¡Feliz Navidad!</span>':'<span class="xm-cd">✨ ¡Feliz año nuevo!</span>';
+  if(!mode) return `<details class="tacc xm-card" open><summary><span>🎄 Diciembre TaFiT</span>${cd}<span class="tchev">▾</span></summary><div class="tacc-body"><p class="xm-intro">Este mes hay cajitas sorpresa con retos para que te muevas un poquito más. Sin burpees, prometido 😉. Elegí cómo querés jugar:</p>
+    <button type="button" class="xm-mode" data-act="xmasMode" data-v="adv"><b>📅 Calendario de Adviento</b><small>Una cajita por día hasta Navidad, con un mini reto de 2 a 5 minutos para hacer donde estés.</small></button>
+    <button type="button" class="xm-mode" data-act="xmasMode" data-v="tr"><b>🏋️ Por entrenamiento</b><small>Cada vez que terminás una sesión se abre una cajita con un regalo extra. 12 para completar en diciembre.</small></button></div></details>`;
+  const B=xmasBoxes(mode); const nDone=B.filter(function(b){ return done[mode+b.i]; }).length;
+  const nextI=B.findIndex(function(b){ return b.open&&!done[mode+b.i]; });
+  const boxes=B.map(function(b){ const ok=done[mode+b.i]; const today=mode==='adv'&&b.n===dd.getDate()&&dd.getMonth()===11;
+    return `<button type="button" class="xm-box${ok?' done':b.open?' open':''}${today?' today':''}" ${b.open?`data-act="xmasOpen" data-i="${b.i}"`:'disabled'} aria-label="Cajita ${b.n}">${ok?'⭐':b.open?'🎁':'🔒'}<i>${b.n}</i></button>`; }).join('');
+  const sub=mode==='adv'?'Calendario de Adviento':'Un regalo por entrenamiento';
+  return `<details class="tacc xm-card"${window._xmasOpen?' open':''} data-xm="1"><summary><span>🎄 ${sub} <small>⭐ ${nDone}/${B.length}</small></span>${cd}<span class="tchev">▾</span></summary><div class="tacc-body">
+    ${nextI>=0?`<button type="button" class="xm-next" data-act="xmasOpen" data-i="${nextI}">🎁 Abrir ${mode==='adv'?'la cajita del día '+B[nextI].n:'tu cajita nueva'}</button>`:mode==='tr'&&nDone<B.length?'<p class="xm-intro">Terminá tu próxima sesión y se abre otra cajita 🎁</p>':nDone===B.length?'<p class="xm-intro">🌟 ¡Completaste todas! Sos una genia.</p>':''}
+    <div class="xm-grid${mode==='tr'?' tr':''}">${boxes}</div>
+    <button type="button" class="ses-link" data-act="xmasMode" data-v="${mode==='adv'?'tr':'adv'}">Cambiar a ${mode==='adv'?'🏋️ por entrenamiento':'📅 calendario de Adviento'}</button></div></details>`; }
+function xmasOpenBox(i){ const S=xmasSt(); const mode=S.mode; if(!mode) return; const b=xmasBoxes(mode)[i]; if(!b||!b.open) return; const done=(S.done||{})[mode+i];
+  let o=$('xmasBox'); if(!o){ o=document.createElement('div'); o.id='xmasBox'; o.className='ses-player'; document.body.appendChild(o); }
+  o.style.display='flex'; o._i=i; o._mode=mode; window._xmPhoto=null;
+  o.innerHTML=`<div class="sp-box xm-pop"><div class="xm-gift">🎁</div><div class="xm-lbl">${mode==='adv'?'Reto de Adviento · Día '+b.n:'Regalo de entrenamiento · '+b.n+' de 12'}</div>
+    <div class="xm-t">${esc(b.r[0])}</div><div class="xm-q">${esc(b.r[1])}</div><div class="xm-tip">${esc(b.r[2])}</div>
+    ${done?'<div class="xm-ok">⭐ ¡Ya lo hiciste!</div>':`<button type="button" class="ses-go" data-act="xmasDone">✅ ¡Lo hice!</button>`}
+    <div class="xm-share"><label class="xm-photo">📷 Sumar mi foto (opcional)<input type="file" accept="image/*" data-chg="xmasPhoto" hidden></label><span id="xmPh" class="xm-ph"></span>
+    <button type="button" class="story-dl" data-act="xmasShare">📤 Compartir en historias</button></div>
+    <button type="button" class="ses-link" data-act="xmasClose">Cerrar</button></div>`;
+  try{ sesVib([60,40,60]); }catch(e){} }
+async function xmasDone(){ const o=$('xmasBox'); if(!o) return; const i=o._i, mode=o._mode; await xmasSet(function(s){ s.done=s.done||{}; s.done[mode+i]=new Date().toISOString(); });
+  xmasStars(); toast('⭐ ¡Estrella ganada!','ok'); xmasOpenBox(i); renderApp(); }
+function xmasPhoto(inp){ const f=inp.files&&inp.files[0]; if(!f) return; const r=new FileReader(); r.onload=function(){ const im=new Image(); im.onload=function(){ window._xmPhoto=im; const s=$('xmPh'); if(s) s.textContent='✓ Foto lista'; }; im.src=r.result; }; r.readAsDataURL(f); }
+async function xmasCanvas(mode,b){ const W=1080,H=1920; const c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d');
+  try{ await document.fonts.load('900 120px "Playfair Display"'); }catch(e){}
+  const ser='"Playfair Display",Georgia,serif', sans='-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif'; const BE='#E3C3A5', CR='#F2ECE0';
+  const ph=window._xmPhoto;
+  if(ph){ const s=Math.max(W/ph.width,H/ph.height); const w=ph.width*s, h=ph.height*s; x.drawImage(ph,(W-w)/2,(H-h)/2,w,h); const g=x.createLinearGradient(0,H*0.38,0,H); g.addColorStop(0,'rgba(10,8,6,0)'); g.addColorStop(.45,'rgba(10,8,6,.75)'); g.addColorStop(1,'rgba(10,8,6,.95)'); x.fillStyle=g; x.fillRect(0,0,W,H); }
+  else { const g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,'#241A12'); g.addColorStop(1,'#0E0B09'); x.fillStyle=g; x.fillRect(0,0,W,H);
+    for(let k=0;k<70;k++){ const sx=(k*197)%W, sy=(k*311)%1200, r=2+(k%4); x.fillStyle='rgba(242,236,224,'+(0.15+(k%5)*0.08)+')'; x.beginPath(); x.arc(sx,sy,r,0,Math.PI*2); x.fill(); }
+    x.font='300px '+sans; x.textAlign='center'; x.fillStyle='#fff'; x.fillText('🎁',W/2,780); }
+  /* lucecitas arriba */
+  x.strokeStyle='rgba(242,236,224,.5)'; x.lineWidth=3; x.beginPath(); for(let k=0;k<=W;k+=20){ const yy=60+Math.sin(k/90)*24; k?x.lineTo(k,yy):x.moveTo(k,yy); } x.stroke();
+  for(let k=40;k<W;k+=90){ const yy=60+Math.sin(k/90)*24; x.fillStyle=['#E3C3A5','#F7E3CC','#D9534F','#FFFFFF'][(k/90|0)%4]; x.shadowColor=x.fillStyle; x.shadowBlur=24; x.beginPath(); x.ellipse(k,yy+22,13,19,0,0,Math.PI*2); x.fill(); } x.shadowBlur=0;
+  x.textAlign='center'; x.fillStyle=BE; x.font='800 40px '+sans; x.fillText(mode==='adv'?'🎄 RETO DE ADVIENTO · DÍA '+b.n:'🎄 DICIEMBRE TAFIT · REGALO '+b.n+'/12',W/2,1180);
+  let fs=110; x.font='900 '+fs+'px '+ser; while(x.measureText(b.r[0]).width>W-120&&fs>60){ fs-=6; x.font='900 '+fs+'px '+ser; } x.fillStyle=CR; x.fillText(b.r[0],W/2,1320);
+  const q=b.r[1]; let fq=56; x.font='700 '+fq+'px '+sans; while(x.measureText(q).width>W-120&&fq>34){ fq-=2; x.font='700 '+fq+'px '+sans; } x.fillStyle=BE; x.fillText(q,W/2,1420);
+  x.font='800 64px '+sans; x.fillStyle=CR; x.fillText('✅ ¡Hecho!',W/2,1560);
+  const logo=await loadImg('./logo-principal.png'); if(logo){ x.save(); x.beginPath(); x.arc(W/2,1700,62,0,Math.PI*2); x.clip(); x.drawImage(logo,W/2-62,1638,124,124); x.restore(); }
+  x.fillStyle=BE; x.font='italic 700 44px '+ser; x.fillText('Entrenando con TaFiT',W/2,1835); return c; }
+async function xmasShare(){ const o=$('xmasBox'); if(!o) return; const b=xmasBoxes(o._mode)[o._i]; toast('Armando tu imagen…'); const c=await xmasCanvas(o._mode,b);
+  c.toBlob(async function(bl){ if(!bl) return; const f=new File([bl],'tafit-reto.png',{type:'image/png'});
+    try{ if(navigator.canShare&&navigator.canShare({files:[f]})){ await navigator.share({files:[f],title:'Mi reto TaFiT'}); return; } }catch(e){ if(e&&e.name==='AbortError') return; }
+    const u=URL.createObjectURL(bl); let p=$('storyPrev'); if(!p){ p=document.createElement('div'); p.id='storyPrev'; p.className='ses-player'; document.body.appendChild(p); }
+    p.style.display='flex'; p.innerHTML=`<div class="story-box"><img src="${u}" alt="Tu reto"><div class="sum-mini" style="color:#d9cfc2">Guardala y subila a tus historias 📸</div><div class="sp-btns"><a class="story-dl" href="${u}" download="tafit-reto.png">⬇ Guardar imagen</a><button type="button" data-act="storyClose">Cerrar</button></div></div>`; },'image/png'); }
+/* decoración: lucecitas en el encabezado y copos al abrir */
+function xmasDecor(){ const on=xmasActive(); document.body.classList.toggle('xmas',on); if(!on||window._xmasSnowed) return; window._xmasSnowed=true;
+  try{ if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches) return; }catch(e){}
+  const cv=document.createElement('canvas'); cv.className='xm-snow'; document.body.appendChild(cv); const x=cv.getContext('2d'); const dpr=Math.min(2,window.devicePixelRatio||1);
+  const rs=function(){ cv.width=innerWidth*dpr; cv.height=innerHeight*dpr; }; rs();
+  const F=Array.from({length:60},function(){ return {x:Math.random(),y:-Math.random()*0.6,r:1.5+Math.random()*3.2,v:0.0012+Math.random()*0.0022,d:Math.random()*6}; });
+  const t0=performance.now(); (function tick(t){ const el=(t-t0)/1000; x.clearRect(0,0,cv.width,cv.height); const a=el<5?1:Math.max(0,1-(el-5)/1.5);
+    F.forEach(function(f){ f.y+=f.v; const px=(f.x+Math.sin(el+f.d)*0.02)*cv.width, py=f.y*cv.height; x.fillStyle='rgba(242,236,224,'+(0.85*a)+')'; x.beginPath(); x.arc(px,py,f.r*dpr,0,Math.PI*2); x.fill(); });
+    if(a>0) requestAnimationFrame(tick); else cv.remove(); })(t0); }
+function xmasStars(){ const cv=document.createElement('canvas'); cv.className='xm-snow'; cv.style.zIndex='10001'; document.body.appendChild(cv); const x=cv.getContext('2d'); cv.width=innerWidth; cv.height=innerHeight;
+  const P=Array.from({length:36},function(){ const a=Math.random()*Math.PI*2, s=3+Math.random()*6; return {x:innerWidth/2,y:innerHeight/2,vx:Math.cos(a)*s,vy:Math.sin(a)*s-3,c:['#E3C3A5','#F7E3CC','#FFD27A','#FFFFFF'][Math.random()*4|0]}; });
+  const t0=performance.now(); (function tick(t){ const el=(t-t0)/1000; x.clearRect(0,0,cv.width,cv.height); P.forEach(function(p){ p.x+=p.vx; p.y+=p.vy; p.vy+=0.18; x.fillStyle=p.c; x.font='18px sans-serif'; x.fillText('★',p.x,p.y); }); if(el<1.6) requestAnimationFrame(tick); else cv.remove(); })(t0); }
+
 function renderApp(){
   const r=routine(), W=weeks(), members=membersOf(); const m=$('main'); m.innerHTML='';
   /* Verificar si alumno está pausado a mano, o si se le venció el plan (30 días desde el
@@ -6495,6 +6652,8 @@ function renderApp(){
     m.appendChild(nudge);
   }
   const pw=document.createElement('div'); pw.className='progwrap'; pw.innerHTML=`<div class="progbar"><i id="prog"></i></div><div class="proglbl" id="proglbl"></div>`; m.appendChild(pw);
+  xmasDecor();
+  { const xh=xmasCardHTML(); if(xh){ const xw=document.createElement('div'); xw.id='xmasWrap'; xw.innerHTML=xh; const f0=m.querySelector('.hoy-card,.today-card')||m.children[1]; if(f0&&f0.parentNode===m) m.insertBefore(xw,f0); else m.appendChild(xw); const d=xw.querySelector('details[data-xm]'); if(d) d.addEventListener('toggle',function(){ window._xmasOpen=d.open; }); } }
 
   if(isSesDay(r[day])){ pw.style.display='none'; renderSesDay(m,r[day]);
     const ob=document.createElement('div'); ob.className='ex obs-card'; ob.innerHTML=`<h3><span class="num">✎</span>¿Cómo te sentiste?</h3><textarea data-chg="obs" placeholder="Ej: me costó la última serie, hacía calor…">${esc(CACHE[OBSK()]||'')}</textarea>`; m.appendChild(ob);
@@ -8341,6 +8500,7 @@ async function closeSession(){
   Object.keys(CACHE).forEach(function(k){ if(k.indexOf('amrap_'+day+'_')===0) delete CACHE[k]; });
   await saveData();
   toast("✓ Sesión guardada en la transcripta",'ok');
+  if(xmasActive()&&xmasSt().mode==='tr'){ const nT=xmasDecLogs(); if(nT>=1&&nT<=XMAS_REGALOS.length) setTimeout(function(){ try{ sesVib([80,60,80]); }catch(e){} toast('🎁 ¡Ganaste una cajita nueva! Abrila arriba','ok'); window._xmasOpen=true; renderApp(); },2200); }
   renderApp();
 }
 
@@ -11025,6 +11185,11 @@ document.addEventListener('click',e=>{
     case 'exFb': exFb(+el.dataset.i,+(el.dataset.m||0),el.dataset.v); break;
     case 'stepCell': stepCell(el); break;
     case 'sesStory': sesStory(); break;
+    case 'xmasMode': { const v=el.dataset.v; xmasSet(function(x){ x.mode=v; }).then(function(){ window._xmasOpen=true; toast(v==='adv'?'📅 ¡A abrir una cajita por día!':'🏋️ Cada entrenamiento abre una cajita','ok'); renderApp(); }); } break;
+    case 'xmasOpen': xmasOpenBox(+el.dataset.i); break;
+    case 'xmasDone': xmasDone(); break;
+    case 'xmasShare': xmasShare(); break;
+    case 'xmasClose': { const o=$('xmasBox'); if(o){ o.style.display='none'; o.innerHTML=''; } } break;
     case 'storyClose': { const o=$('storyPrev'); if(o){ o.style.display='none'; o.innerHTML=''; } } break;
     case 'sesPause': sesPause(); break;
     case 'sesNext': if(sesP) sesGo(sesP.i+1); break;
@@ -11221,6 +11386,7 @@ document.addEventListener('change',e=>{
     case 'sesfc': sesFcSet(el.dataset.f,el.value); break;
     case 'gpsPref': setGpsPref(el.checked); break;
     case 'cintaVel': setCintaVel(el.dataset.f,el.value); break;
+    case 'xmasPhoto': xmasPhoto(el); break;
     case 'dayType': syncFromForms(); renderEdit(); break;
     case 'nivLock': setNivLock(el.dataset.f,el.value); break;
     case 'resumenCycle': resumenCycleIdx=+el.value; renderResumen(); break;
