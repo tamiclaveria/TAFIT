@@ -807,11 +807,12 @@
   details.tcycle .tcycle-body{padding:0 12px 14px}
   /* Diciembre TaFiT 🎄 */
   body.xmas header{position:relative}
-  body.xmas header::after{content:"";position:absolute;left:0;right:0;bottom:-9px;height:16px;pointer-events:none;z-index:5;
-    background:radial-gradient(circle at 8px 9px,#FFD27A 0 3.5px,transparent 5px) 0 0/48px 16px,radial-gradient(circle at 32px 9px,#F2ECE0 0 3.5px,transparent 5px) 0 0/48px 16px;animation:xmTw 1.6s steps(2) infinite;filter:drop-shadow(0 0 4px rgba(255,210,122,.9))}
-  body.xmas header::before{content:"";position:absolute;left:0;right:0;bottom:-2px;height:1px;background:rgba(227,195,165,.45);pointer-events:none}
-  @keyframes xmTw{0%{opacity:1}50%{opacity:.45}}
-  @media (prefers-reduced-motion:reduce){body.xmas header::after{animation:none}}
+  body.xmas header{position:relative;padding-top:34px}
+  .xm-lights{position:absolute;left:0;right:0;top:2px;height:40px;pointer-events:none;z-index:6;overflow:visible}
+  .xm-lights svg{display:block;width:100%;height:40px;overflow:visible}
+  .xm-lights .bl{animation:xmTw 2.4s ease-in-out infinite}
+  @keyframes xmTw{0%,100%{opacity:1}50%{opacity:.5}}
+  @media (prefers-reduced-motion:reduce){.xm-lights .bl{animation:none}}
   .xm-snow{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9999}
   #xmasWrap{margin:6px 0 12px}
   details.xm-card{background:linear-gradient(160deg,#241A12,#17120E);color:#F2ECE0;border-radius:16px;border:1px solid rgba(227,195,165,.35);box-shadow:0 6px 18px rgba(23,18,14,.25);overflow:hidden}
@@ -6504,23 +6505,23 @@ function xmasBoxes(mode){ const d=xmasToday(); const day=d.getMonth()===11?d.get
   const nTr=xmasDecLogs(); return XMAS_REGALOS.map(function(r,i){ return {i:i,n:i+1,r:r,open:i<nTr}; }); }
 function xmasCardHTML(){ if(!xmasActive()||!active||!DB.students[active]) return '';
   const S=xmasSt(); const mode=S.mode; const done=S.done||{}; const dd=xmasToday(); const daysTo=Math.max(0,Math.ceil((new Date(dd.getFullYear(),11,25)-new Date(dd.getFullYear(),dd.getMonth(),dd.getDate()))/864e5));
-  const cd=dd.getMonth()===11&&daysTo>0?`<span class="xm-cd">🎁 Faltan ${daysTo} día${daysTo===1?'':'s'} para Navidad</span>`:dd.getMonth()===11&&daysTo===0?'<span class="xm-cd">🎄 ¡Feliz Navidad!</span>':'<span class="xm-cd">✨ ¡Feliz año nuevo!</span>';
-  if(!mode) return `<details class="tacc xm-card" open><summary><span>🎄 Diciembre TaFiT</span>${cd}<span class="tchev">▾</span></summary><div class="tacc-body"><p class="xm-intro">Este mes hay cajitas sorpresa con retos para que te muevas un poquito más. Sin burpees, prometido 😉. Elegí cómo querés jugar:</p>
-    <button type="button" class="xm-mode" data-act="xmasMode" data-v="adv"><b>📅 Calendario de Adviento</b><small>Una cajita por día hasta Navidad, con un mini reto de 2 a 5 minutos para hacer donde estés.</small></button>
-    <button type="button" class="xm-mode" data-act="xmasMode" data-v="tr"><b>🏋️ Por entrenamiento</b><small>Cada vez que terminás una sesión se abre una cajita con un regalo extra. 12 para completar en diciembre.</small></button></div></details>`;
+  const cd=dd.getMonth()===11&&daysTo>0?`<span class="xm-cd">✨ Faltan ${daysTo} día${daysTo===1?'':'s'} para Navidad</span>`:dd.getMonth()===11&&daysTo===0?'<span class="xm-cd">🎄 ¡Feliz Navidad!</span>':'<span class="xm-cd">✨ ¡Feliz año nuevo!</span>';
+  if(!mode) return `<details class="tacc xm-card" open><summary><span>🎄 Diciembre TaFiT</span>${cd}<span class="tchev">▾</span></summary><div class="tacc-body"><p class="xm-intro">Este mes se desbloquean retos sorpresa para que te muevas un poquito más. Sin burpees, prometido 😉. Elegí cómo querés jugar:</p>
+    <button type="button" class="xm-mode" data-act="xmasMode" data-v="adv"><b>📅 Calendario de Adviento</b><small>Un reto nuevo cada día hasta Navidad, de 2 a 5 minutos, para hacer donde estés.</small></button>
+    <button type="button" class="xm-mode" data-act="xmasMode" data-v="tr"><b>🏋️ Por entrenamiento</b><small>Cada vez que terminás una sesión se desbloquea un reto extra para cerrar el entrenamiento. 12 para completar en diciembre.</small></button></div></details>`;
   const B=xmasBoxes(mode); const nDone=B.filter(function(b){ return done[mode+b.i]; }).length;
   const nextI=B.findIndex(function(b){ return b.open&&!done[mode+b.i]; });
   const boxes=B.map(function(b){ const ok=done[mode+b.i]; const today=mode==='adv'&&b.n===dd.getDate()&&dd.getMonth()===11;
-    return `<button type="button" class="xm-box${ok?' done':b.open?' open':''}${today?' today':''}" ${b.open?`data-act="xmasOpen" data-i="${b.i}"`:'disabled'} aria-label="Cajita ${b.n}">${ok?'⭐':b.open?'🎁':'🔒'}<i>${b.n}</i></button>`; }).join('');
-  const sub=mode==='adv'?'Calendario de Adviento':'Un regalo por entrenamiento';
+    return `<button type="button" class="xm-box${ok?' done':b.open?' open':''}${today?' today':''}" ${b.open?`data-act="xmasOpen" data-i="${b.i}"`:'disabled'} aria-label="Reto ${b.n}">${ok?'⭐':b.open?'✨':'🔒'}<i>${b.n}</i></button>`; }).join('');
+  const sub=mode==='adv'?'Calendario de Adviento':'Un reto por entrenamiento';
   return `<details class="tacc xm-card"${window._xmasOpen?' open':''} data-xm="1"><summary><span>🎄 ${sub} <small>⭐ ${nDone}/${B.length}</small></span>${cd}<span class="tchev">▾</span></summary><div class="tacc-body">
-    ${nextI>=0?`<button type="button" class="xm-next" data-act="xmasOpen" data-i="${nextI}">🎁 Abrir ${mode==='adv'?'la cajita del día '+B[nextI].n:'tu cajita nueva'}</button>`:mode==='tr'&&nDone<B.length?'<p class="xm-intro">Terminá tu próxima sesión y se abre otra cajita 🎁</p>':nDone===B.length?'<p class="xm-intro">🌟 ¡Completaste todas! Sos una genia.</p>':''}
+    ${nextI>=0?`<button type="button" class="xm-next" data-act="xmasOpen" data-i="${nextI}">✨ Ver ${mode==='adv'?'el reto del día '+B[nextI].n:'tu reto nuevo'}</button>`:mode==='tr'&&nDone<B.length?'<p class="xm-intro">Terminá tu próxima sesión y se desbloquea otro reto ✨</p>':nDone===B.length?'<p class="xm-intro">🌟 ¡Completaste todas! Sos una genia.</p>':''}
     <div class="xm-grid${mode==='tr'?' tr':''}">${boxes}</div>
     <button type="button" class="ses-link" data-act="xmasMode" data-v="${mode==='adv'?'tr':'adv'}">Cambiar a ${mode==='adv'?'🏋️ por entrenamiento':'📅 calendario de Adviento'}</button></div></details>`; }
 function xmasOpenBox(i){ const S=xmasSt(); const mode=S.mode; if(!mode) return; const b=xmasBoxes(mode)[i]; if(!b||!b.open) return; const done=(S.done||{})[mode+i];
   let o=$('xmasBox'); if(!o){ o=document.createElement('div'); o.id='xmasBox'; o.className='ses-player'; document.body.appendChild(o); }
   o.style.display='flex'; o._i=i; o._mode=mode; window._xmPhoto=null;
-  o.innerHTML=`<div class="sp-box xm-pop"><div class="xm-gift">🎁</div><div class="xm-lbl">${mode==='adv'?'Reto de Adviento · Día '+b.n:'Regalo de entrenamiento · '+b.n+' de 12'}</div>
+  o.innerHTML=`<div class="sp-box xm-pop"><div class="xm-gift">${mode==='adv'?'🎄':'💪'}</div><div class="xm-lbl">${mode==='adv'?'Reto de Adviento · Día '+b.n:'Reto extra · '+b.n+' de 12'}</div>
     <div class="xm-t">${esc(b.r[0])}</div><div class="xm-q">${esc(b.r[1])}</div><div class="xm-tip">${esc(b.r[2])}</div>
     ${done?'<div class="xm-ok">⭐ ¡Ya lo hiciste!</div>':`<button type="button" class="ses-go" data-act="xmasDone">✅ ¡Lo hice!</button>`}
     <div class="xm-share"><label class="xm-photo">📷 Sumar mi foto (opcional)<input type="file" accept="image/*" data-chg="xmasPhoto" hidden></label><span id="xmPh" class="xm-ph"></span>
@@ -6534,14 +6535,22 @@ async function xmasCanvas(mode,b){ const W=1080,H=1920; const c=document.createE
   try{ await document.fonts.load('900 120px "Playfair Display"'); }catch(e){}
   const ser='"Playfair Display",Georgia,serif', sans='-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif'; const BE='#E3C3A5', CR='#F2ECE0';
   const ph=window._xmPhoto;
-  if(ph){ const s=Math.max(W/ph.width,H/ph.height); const w=ph.width*s, h=ph.height*s; x.drawImage(ph,(W-w)/2,(H-h)/2,w,h); const g=x.createLinearGradient(0,H*0.38,0,H); g.addColorStop(0,'rgba(10,8,6,0)'); g.addColorStop(.45,'rgba(10,8,6,.75)'); g.addColorStop(1,'rgba(10,8,6,.95)'); x.fillStyle=g; x.fillRect(0,0,W,H); }
-  else { const g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,'#241A12'); g.addColorStop(1,'#0E0B09'); x.fillStyle=g; x.fillRect(0,0,W,H);
-    for(let k=0;k<70;k++){ const sx=(k*197)%W, sy=(k*311)%1200, r=2+(k%4); x.fillStyle='rgba(242,236,224,'+(0.15+(k%5)*0.08)+')'; x.beginPath(); x.arc(sx,sy,r,0,Math.PI*2); x.fill(); }
-    x.font='300px '+sans; x.textAlign='center'; x.fillStyle='#fff'; x.fillText('🎁',W/2,780); }
+  { const g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,'#241A12'); g.addColorStop(1,'#0E0B09'); x.fillStyle=g; x.fillRect(0,0,W,H);
+    for(let k=0;k<70;k++){ const sx=(k*197)%W, sy=(k*311)%1200, r=2+(k%4); x.fillStyle='rgba(242,236,224,'+(0.15+(k%5)*0.08)+')'; x.beginPath(); x.arc(sx,sy,r,0,Math.PI*2); x.fill(); } }
+  if(ph){ /* foto enmarcada tipo polaroid, apenas inclinada */
+    const fw=640, fh=700; x.save(); x.translate(W/2,600); x.rotate(-0.035);
+    x.shadowColor='rgba(0,0,0,.6)'; x.shadowBlur=50; x.shadowOffsetY=18; x.fillStyle='#F2ECE0'; x.fillRect(-fw/2-26,-fh/2-26,fw+52,fh+120); x.shadowBlur=0; x.shadowOffsetY=0;
+    x.beginPath(); x.rect(-fw/2,-fh/2,fw,fh); x.clip(); const s2=Math.max(fw/ph.width,fh/ph.height); x.drawImage(ph,-ph.width*s2/2,-ph.height*s2/2,ph.width*s2,ph.height*s2); x.restore();
+    x.save(); x.translate(W/2,600); x.rotate(-0.035); x.fillStyle='#17120E'; x.font='italic 700 40px '+ser; x.textAlign='center'; x.fillText(mode==='adv'?'Día '+b.n+' ✓':'Reto '+b.n+' ✓',0,fh/2+66); x.restore(); }
+  else { /* estrella dorada grande con el número */
+    const cx=W/2, cy=650, R1=270, R2=118; x.save(); x.shadowColor='rgba(255,210,122,.75)'; x.shadowBlur=90;
+    const gg=x.createLinearGradient(cx,cy-R1,cx,cy+R1); gg.addColorStop(0,'#FFE3A8'); gg.addColorStop(1,'#C9975E'); x.fillStyle=gg; x.beginPath();
+    for(let k=0;k<10;k++){ const a=-Math.PI/2+k*Math.PI/5, rr=k%2?R2:R1; k?x.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr):x.moveTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr); } x.closePath(); x.fill(); x.restore();
+    x.fillStyle='#17120E'; x.textAlign='center'; x.font='900 150px '+ser; x.fillText(String(b.n),cx,cy+62); }
   /* lucecitas arriba */
   x.strokeStyle='rgba(242,236,224,.5)'; x.lineWidth=3; x.beginPath(); for(let k=0;k<=W;k+=20){ const yy=60+Math.sin(k/90)*24; k?x.lineTo(k,yy):x.moveTo(k,yy); } x.stroke();
   for(let k=40;k<W;k+=90){ const yy=60+Math.sin(k/90)*24; x.fillStyle=['#E3C3A5','#F7E3CC','#D9534F','#FFFFFF'][(k/90|0)%4]; x.shadowColor=x.fillStyle; x.shadowBlur=24; x.beginPath(); x.ellipse(k,yy+22,13,19,0,0,Math.PI*2); x.fill(); } x.shadowBlur=0;
-  x.textAlign='center'; x.fillStyle=BE; x.font='800 40px '+sans; x.fillText(mode==='adv'?'🎄 RETO DE ADVIENTO · DÍA '+b.n:'🎄 DICIEMBRE TAFIT · REGALO '+b.n+'/12',W/2,1180);
+  x.textAlign='center'; x.fillStyle=BE; x.font='800 40px '+sans; x.fillText(mode==='adv'?'🎄 RETO DE ADVIENTO · DÍA '+b.n:'🎄 DICIEMBRE TAFIT · RETO EXTRA '+b.n+'/12',W/2,1180);
   let fs=110; x.font='900 '+fs+'px '+ser; while(x.measureText(b.r[0]).width>W-120&&fs>60){ fs-=6; x.font='900 '+fs+'px '+ser; } x.fillStyle=CR; x.fillText(b.r[0],W/2,1320);
   const q=b.r[1]; let fq=56; x.font='700 '+fq+'px '+sans; while(x.measureText(q).width>W-120&&fq>34){ fq-=2; x.font='700 '+fq+'px '+sans; } x.fillStyle=BE; x.fillText(q,W/2,1420);
   x.font='800 64px '+sans; x.fillStyle=CR; x.fillText('✅ ¡Hecho!',W/2,1560);
@@ -6553,7 +6562,13 @@ async function xmasShare(){ const o=$('xmasBox'); if(!o) return; const b=xmasBox
     const u=URL.createObjectURL(bl); let p=$('storyPrev'); if(!p){ p=document.createElement('div'); p.id='storyPrev'; p.className='ses-player'; document.body.appendChild(p); }
     p.style.display='flex'; p.innerHTML=`<div class="story-box"><img src="${u}" alt="Tu reto"><div class="sum-mini" style="color:#d9cfc2">Guardala y subila a tus historias 📸</div><div class="sp-btns"><a class="story-dl" href="${u}" download="tafit-reto.png">⬇ Guardar imagen</a><button type="button" data-act="storyClose">Cerrar</button></div></div>`; },'image/png'); }
 /* decoración: lucecitas en el encabezado y copos al abrir */
-function xmasDecor(){ const on=xmasActive(); document.body.classList.toggle('xmas',on); if(!on||window._xmasSnowed) return; window._xmasSnowed=true;
+function xmasLights(){ const hd=document.querySelector('header'); if(!hd) return; let L=hd.querySelector('.xm-lights'); const w=Math.max(320,Math.round(hd.clientWidth||innerWidth));
+  if(L&&L._w===w) return; if(!L){ L=document.createElement('div'); L.className='xm-lights'; hd.appendChild(L); } L._w=w;
+  const yW=function(px){ return 9+Math.sin(px/58)*6; }; let path='M0 '+yW(0).toFixed(1); for(let px=8;px<=w;px+=8) path+=' L'+px+' '+yW(px).toFixed(1);
+  const cols=['#E3C3A5','#F7E3CC','#D9534F','#FFFFFF']; let bulbs=''; let k=0;
+  for(let px=14;px<w;px+=34,k++){ const y=yW(px), c=cols[k%4]; bulbs+=`<g class="bl" style="animation-delay:${(k%5)*0.45}s"><rect x="${px-2.5}" y="${y}" width="5" height="4" rx="1" fill="#5c5047"/><ellipse cx="${px}" cy="${y+11}" rx="5.2" ry="7.5" fill="${c}" filter="url(#xmg)"/></g>`; }
+  L.innerHTML=`<svg viewBox="0 0 ${w} 40" width="${w}" height="40" aria-hidden="true"><defs><filter id="xmg" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><path d="${path}" stroke="rgba(242,236,224,.55)" stroke-width="1.3" fill="none"/>${bulbs}</svg>`; }
+function xmasDecor(){ const on=xmasActive(); document.body.classList.toggle('xmas',on); if(on) xmasLights(); else { const L=document.querySelector('.xm-lights'); if(L) L.remove(); } if(!on||window._xmasSnowed) return; window._xmasSnowed=true;
   try{ if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches) return; }catch(e){}
   const cv=document.createElement('canvas'); cv.className='xm-snow'; document.body.appendChild(cv); const x=cv.getContext('2d'); const dpr=Math.min(2,window.devicePixelRatio||1);
   const rs=function(){ cv.width=innerWidth*dpr; cv.height=innerHeight*dpr; }; rs();
@@ -8500,7 +8515,7 @@ async function closeSession(){
   Object.keys(CACHE).forEach(function(k){ if(k.indexOf('amrap_'+day+'_')===0) delete CACHE[k]; });
   await saveData();
   toast("✓ Sesión guardada en la transcripta",'ok');
-  if(xmasActive()&&xmasSt().mode==='tr'){ const nT=xmasDecLogs(); if(nT>=1&&nT<=XMAS_REGALOS.length) setTimeout(function(){ try{ sesVib([80,60,80]); }catch(e){} toast('🎁 ¡Ganaste una cajita nueva! Abrila arriba','ok'); window._xmasOpen=true; renderApp(); },2200); }
+  if(xmasActive()&&xmasSt().mode==='tr'){ const nT=xmasDecLogs(); if(nT>=1&&nT<=XMAS_REGALOS.length) setTimeout(function(){ try{ sesVib([80,60,80]); }catch(e){} toast('✨ ¡Desbloqueaste un reto nuevo! Miralo arriba','ok'); window._xmasOpen=true; renderApp(); },2200); }
   renderApp();
 }
 
@@ -11185,7 +11200,7 @@ document.addEventListener('click',e=>{
     case 'exFb': exFb(+el.dataset.i,+(el.dataset.m||0),el.dataset.v); break;
     case 'stepCell': stepCell(el); break;
     case 'sesStory': sesStory(); break;
-    case 'xmasMode': { const v=el.dataset.v; xmasSet(function(x){ x.mode=v; }).then(function(){ window._xmasOpen=true; toast(v==='adv'?'📅 ¡A abrir una cajita por día!':'🏋️ Cada entrenamiento abre una cajita','ok'); renderApp(); }); } break;
+    case 'xmasMode': { const v=el.dataset.v; xmasSet(function(x){ x.mode=v; }).then(function(){ window._xmasOpen=true; toast(v==='adv'?'📅 ¡Un reto nuevo cada día!':'🏋️ Cada entrenamiento desbloquea un reto','ok'); renderApp(); }); } break;
     case 'xmasOpen': xmasOpenBox(+el.dataset.i); break;
     case 'xmasDone': xmasDone(); break;
     case 'xmasShare': xmasShare(); break;
