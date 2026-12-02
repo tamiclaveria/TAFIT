@@ -6439,7 +6439,7 @@ async function storyCanvas(v,at){ const W=1080,H=1920; const c=document.createEl
   try{ await Promise.all([document.fonts.load('900 150px "Playfair Display"'),document.fonts.load('700 60px "Playfair Display"')]); }catch(e){}
   const g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,'#17120E'); g.addColorStop(.55,'#0E0B09'); g.addColorStop(1,'#241A12'); x.fillStyle=g; x.fillRect(0,0,W,H);
   const ser='"Playfair Display",Georgia,serif', sans='-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif';
-  let MP=null; if((v.route||[]).length>1){ try{ MP=await storyMap(x,v.route,0,0,W,H,60,540,W-120,700); }catch(e){ MP=null; } }
+  let MP=null; /* mapa de fondo desactivado (01/12, a Tami no la convenció): queda storyMap por si se retoma */
   const logo=await loadImg('./logo-principal.png'); if(logo){ x.save(); x.beginPath(); x.arc(W/2,190,120,0,Math.PI*2); x.clip(); x.drawImage(logo,W/2-120,70,240,240); x.restore(); x.strokeStyle='#E3C3A5'; x.lineWidth=4; x.beginPath(); x.arc(W/2,190,122,0,Math.PI*2); x.stroke(); }
   x.textAlign='center'; x.fillStyle='#E3C3A5'; x.font='700 34px '+sans; x.fillText(((v.plan||'Salida')+'').toUpperCase().slice(0,40),W/2,388);
   x.fillStyle='#8A7866'; x.font='500 30px '+sans; const d=new Date(+at||Date.now()); x.fillText(d.toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'}),W/2,436);
