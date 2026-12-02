@@ -6396,12 +6396,12 @@ function loadImg(src){ return new Promise(function(res){ const i=new Image(); i.
    Si no hay señal o no cargan, queda el dibujo del recorrido como antes. */
 function mercPx(lat,lon,z){ const n=256*Math.pow(2,z); const s=Math.sin(lat*Math.PI/180); return [(lon+180)/360*n, (0.5-Math.log((1+s)/(1-s))/(4*Math.PI))*n]; }
 function rRect(x,X,Y,w,h,r){ x.beginPath(); x.moveTo(X+r,Y); x.arcTo(X+w,Y,X+w,Y+h,r); x.arcTo(X+w,Y+h,X,Y+h,r); x.arcTo(X,Y+h,X,Y,r); x.arcTo(X,Y,X+w,Y,r); x.closePath(); }
-async function storyMap(x,pts,X,Y,w,h){ if(navigator.onLine===false) return null;
-  const pad=110; const p0=pts.map(function(p){ return mercPx(p[0],p[1],0); });
+async function storyMap(x,pts,X,Y,w,h,FX,FY,FW,FH){ if(navigator.onLine===false) return null;
+  const pad=60; const p0=pts.map(function(p){ return mercPx(p[0],p[1],0); });
   const xs=p0.map(q=>q[0]), ys=p0.map(q=>q[1]); const mnX=Math.min(...xs), mxX=Math.max(...xs), mnY=Math.min(...ys), mxY=Math.max(...ys);
-  const bw=Math.max(mxX-mnX,1e-9), bh=Math.max(mxY-mnY,1e-9); const fit=Math.min((w-2*pad)/bw,(h-2*pad)/bh);
+  const bw=Math.max(mxX-mnX,1e-9), bh=Math.max(mxY-mnY,1e-9); const fit=Math.min((FW-2*pad)/bw,(FH-2*pad)/bh);
   let z=Math.min(18,Math.max(3,Math.floor(Math.log2(fit)))); const sc=Math.min(fit/Math.pow(2,z),z===18?2.5:2); const k=Math.pow(2,z);
-  const cX=(mnX+mxX)/2*k, cY=(mnY+mxY)/2*k; const T=256*sc; const left=cX-(w/2)/sc, top=cY-(h/2)/sc;
+  const cX=(mnX+mxX)/2*k, cY=(mnY+mxY)/2*k; const T=256*sc; const left=cX-(FX-X+FW/2)/sc, top=cY-(FY-Y+FH/2)/sc;
   const tx0=Math.floor(left/256), ty0=Math.floor(top/256), tx1=Math.floor((left+w/sc)/256), ty1=Math.floor((top+h/sc)/256);
   const jobs=[]; for(let ty=ty0;ty<=ty1;ty++) for(let tx=tx0;tx<=tx1;tx++){ if(ty<0||ty>=k) continue; const wx=((tx%k)+k)%k;
     jobs.push(new Promise(function(res){ const im=new Image(); im.crossOrigin='anonymous'; const to=setTimeout(function(){ res(null); },7000);
@@ -6413,21 +6413,23 @@ async function storyMap(x,pts,X,Y,w,h){ if(navigator.onLine===false) return null
   try{ const d=o.getImageData(0,0,w,h), a=d.data; for(let i=0;i<a.length;i+=4){ const g=(a[i]*.3+a[i+1]*.59+a[i+2]*.11)/255; const v=Math.min(1,Math.max(0,(g-.55)/.45));
       a[i]=Math.round(120+v*(247-120)*1.0+ (a[i]-g*255)*.12); a[i+1]=Math.round(96+v*(242-96)+(a[i+1]-g*255)*.12); a[i+2]=Math.round(76+v*(234-76)+(a[i+2]-g*255)*.12); }
     o.putImageData(d,0,0); }catch(e){ return null; }
-  x.save(); rRect(x,X,Y,w,h,44); x.clip(); x.drawImage(off,X,Y);
-  const vg=x.createRadialGradient(X+w/2,Y+h/2,Math.min(w,h)*.35,X+w/2,Y+h/2,Math.max(w,h)*.75); vg.addColorStop(0,'rgba(23,18,14,0)'); vg.addColorStop(1,'rgba(23,18,14,.35)'); x.fillStyle=vg; x.fillRect(X,Y,w,h);
-  x.fillStyle='rgba(23,18,14,.55)'; x.font='500 20px -apple-system,Roboto,sans-serif'; x.textAlign='right'; x.fillText('© OpenStreetMap',X+w-22,Y+h-20); x.textAlign='center'; x.restore();
-  x.strokeStyle='rgba(227,195,165,.6)'; x.lineWidth=3; rRect(x,X,Y,w,h,44); x.stroke();
+  x.drawImage(off,X,Y);
+  /* fondo a pantalla completa: oscurece arriba (logo y título) y abajo (números) para que se lean */
+  let g=x.createLinearGradient(0,Y,0,Y+700); g.addColorStop(0,'rgba(14,11,9,.96)'); g.addColorStop(.62,'rgba(14,11,9,.88)'); g.addColorStop(1,'rgba(14,11,9,0)'); x.fillStyle=g; x.fillRect(X,Y,w,700);
+  g=x.createLinearGradient(0,Y+h-760,0,Y+h); g.addColorStop(0,'rgba(14,11,9,0)'); g.addColorStop(.35,'rgba(14,11,9,.78)'); g.addColorStop(1,'rgba(14,11,9,.97)'); x.fillStyle=g; x.fillRect(X,Y+h-760,w,760);
+  x.fillStyle='rgba(242,236,224,.45)'; x.font='500 20px -apple-system,Roboto,sans-serif'; x.textAlign='right'; x.fillText('© OpenStreetMap',X+w-24,Y+h-18); x.textAlign='center';
   return pts.map(function(p){ const q=mercPx(p[0],p[1],z); return [X+(q[0]-left)*sc, Y+(q[1]-top)*sc]; }); }
 async function storyCanvas(v,at){ const W=1080,H=1920; const c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d');
   try{ await Promise.all([document.fonts.load('900 150px "Playfair Display"'),document.fonts.load('700 60px "Playfair Display"')]); }catch(e){}
   const g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,'#17120E'); g.addColorStop(.55,'#0E0B09'); g.addColorStop(1,'#241A12'); x.fillStyle=g; x.fillRect(0,0,W,H);
   const ser='"Playfair Display",Georgia,serif', sans='-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif';
+  let MP=null; if((v.route||[]).length>1){ try{ MP=await storyMap(x,v.route,0,0,W,H,60,540,W-120,700); }catch(e){ MP=null; } }
   const logo=await loadImg('./logo-principal.png'); if(logo){ x.save(); x.beginPath(); x.arc(W/2,190,120,0,Math.PI*2); x.clip(); x.drawImage(logo,W/2-120,70,240,240); x.restore(); x.strokeStyle='#E3C3A5'; x.lineWidth=4; x.beginPath(); x.arc(W/2,190,122,0,Math.PI*2); x.stroke(); }
   x.textAlign='center'; x.fillStyle='#E3C3A5'; x.font='700 34px '+sans; x.fillText(((v.plan||'Salida')+'').toUpperCase().slice(0,40),W/2,388);
   x.fillStyle='#8A7866'; x.font='500 30px '+sans; const d=new Date(+at||Date.now()); x.fillText(d.toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'}),W/2,436);
   /* recorrido */
   const top=490, bh=760, pts=v.route||[];
-  if(pts.length>1){ let P=null; try{ P=await storyMap(x,pts,60,top-20,W-120,bh+40); }catch(e){ P=null; }
+  if(pts.length>1){ let P=MP;
     if(P){ x.lineJoin='round'; x.lineCap='round'; x.strokeStyle='#FFFFFF'; x.lineWidth=22; x.shadowColor='rgba(23,18,14,.45)'; x.shadowBlur=18; x.beginPath(); P.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])); x.stroke(); x.shadowBlur=0;
       x.strokeStyle='#9B5F26'; x.lineWidth=12; x.beginPath(); P.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])); x.stroke(); }
     else { const la=pts.map(p=>p[0]), lo=pts.map(p=>p[1]); const mnA=Math.min(...la), mxA=Math.max(...la), mnO=Math.min(...lo), mxO=Math.max(...lo); const k=Math.cos((mnA+mxA)/2*Math.PI/180);
