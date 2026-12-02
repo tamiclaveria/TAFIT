@@ -1439,7 +1439,7 @@ function showUpdateBanner(){
   d.querySelector('button').addEventListener('click', async function(){ try{ if(typeof saveData==='function'&&active) await saveData(); }catch(e){} location.reload(); });
   document.body.appendChild(d);
 }
-const APP_VERSION='v8-171'; /* mantener SIEMPRE igual al CACHE de sw.js — se muestra en Ajustes para poder confirmar a simple vista si un dispositivo ya bajó la última versión.
+const APP_VERSION='v8-172'; /* mantener SIEMPRE igual al CACHE de sw.js — se muestra en Ajustes para poder confirmar a simple vista si un dispositivo ya bajó la última versión.
   07/10/2026: esto quedó pisado en 'v8-91' durante varias subidas (hasta la v8-102) sin que nadie lo notara — o sea que el número de versión en Ajustes
   NO SIRVIÓ para confirmar nada en todo ese tiempo. De acá en adelante, cada vez que se sube un zip nuevo, bumpear este valor Y el CACHE de sw.js juntos, al mismo número. */
 let fireSync=()=>{},fireDel=()=>{};
@@ -6413,10 +6413,10 @@ function loadImg(src){ return new Promise(function(res){ const i=new Image(); i.
 function mercPx(lat,lon,z){ const n=256*Math.pow(2,z); const s=Math.sin(lat*Math.PI/180); return [(lon+180)/360*n, (0.5-Math.log((1+s)/(1-s))/(4*Math.PI))*n]; }
 function rRect(x,X,Y,w,h,r){ x.beginPath(); x.moveTo(X+r,Y); x.arcTo(X+w,Y,X+w,Y+h,r); x.arcTo(X+w,Y+h,X,Y+h,r); x.arcTo(X,Y+h,X,Y,r); x.arcTo(X,Y,X+w,Y,r); x.closePath(); }
 async function storyMap(x,pts,X,Y,w,h,FX,FY,FW,FH){ if(navigator.onLine===false) return null;
-  const pad=60; const p0=pts.map(function(p){ return mercPx(p[0],p[1],0); });
+  const pad=24; const p0=pts.map(function(p){ return mercPx(p[0],p[1],0); });
   const xs=p0.map(q=>q[0]), ys=p0.map(q=>q[1]); const mnX=Math.min(...xs), mxX=Math.max(...xs), mnY=Math.min(...ys), mxY=Math.max(...ys);
   const bw=Math.max(mxX-mnX,1e-9), bh=Math.max(mxY-mnY,1e-9); const fit=Math.min((FW-2*pad)/bw,(FH-2*pad)/bh);
-  let z=Math.min(18,Math.max(3,Math.floor(Math.log2(fit)))); const sc=Math.min(fit/Math.pow(2,z),z===18?2.5:2); const k=Math.pow(2,z);
+  let z=Math.min(18,Math.max(3,Math.round(Math.log2(fit)))); const sc=Math.min(fit/Math.pow(2,z),z===18?2.5:1.45); const k=Math.pow(2,z);
   const cX=(mnX+mxX)/2*k, cY=(mnY+mxY)/2*k; const T=256*sc; const left=cX-(FX-X+FW/2)/sc, top=cY-(FY-Y+FH/2)/sc;
   const tx0=Math.floor(left/256), ty0=Math.floor(top/256), tx1=Math.floor((left+w/sc)/256), ty1=Math.floor((top+h/sc)/256);
   const jobs=[]; for(let ty=ty0;ty<=ty1;ty++) for(let tx=tx0;tx<=tx1;tx++){ if(ty<0||ty>=k) continue; const wx=((tx%k)+k)%k;
@@ -6431,15 +6431,15 @@ async function storyMap(x,pts,X,Y,w,h,FX,FY,FW,FH){ if(navigator.onLine===false)
     o.putImageData(d,0,0); }catch(e){ return null; }
   x.drawImage(off,X,Y);
   /* fondo a pantalla completa: oscurece arriba (logo y título) y abajo (números) para que se lean */
-  let g=x.createLinearGradient(0,Y,0,Y+700); g.addColorStop(0,'rgba(14,11,9,.96)'); g.addColorStop(.62,'rgba(14,11,9,.88)'); g.addColorStop(1,'rgba(14,11,9,0)'); x.fillStyle=g; x.fillRect(X,Y,w,700);
-  g=x.createLinearGradient(0,Y+h-760,0,Y+h); g.addColorStop(0,'rgba(14,11,9,0)'); g.addColorStop(.35,'rgba(14,11,9,.78)'); g.addColorStop(1,'rgba(14,11,9,.97)'); x.fillStyle=g; x.fillRect(X,Y+h-760,w,760);
+  let g=x.createLinearGradient(0,Y,0,Y+540); g.addColorStop(0,'rgba(14,11,9,.96)'); g.addColorStop(.83,'rgba(14,11,9,.93)'); g.addColorStop(1,'rgba(14,11,9,0)'); x.fillStyle=g; x.fillRect(X,Y,w,540);
+  g=x.createLinearGradient(0,Y+h-680,0,Y+h); g.addColorStop(0,'rgba(14,11,9,0)'); g.addColorStop(.3,'rgba(14,11,9,.8)'); g.addColorStop(1,'rgba(14,11,9,.97)'); x.fillStyle=g; x.fillRect(X,Y+h-680,w,680);
   x.fillStyle='rgba(242,236,224,.45)'; x.font='500 20px -apple-system,Roboto,sans-serif'; x.textAlign='right'; x.fillText('© OpenStreetMap',X+w-24,Y+h-18); x.textAlign='center';
   return pts.map(function(p){ const q=mercPx(p[0],p[1],z); return [X+(q[0]-left)*sc, Y+(q[1]-top)*sc]; }); }
 async function storyCanvas(v,at){ const W=1080,H=1920; const c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d');
   try{ await Promise.all([document.fonts.load('900 150px "Playfair Display"'),document.fonts.load('700 60px "Playfair Display"')]); }catch(e){}
   const g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,'#17120E'); g.addColorStop(.55,'#0E0B09'); g.addColorStop(1,'#241A12'); x.fillStyle=g; x.fillRect(0,0,W,H);
   const ser='"Playfair Display",Georgia,serif', sans='-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif';
-  let MP=null; /* mapa de fondo desactivado (01/12, a Tami no la convenció): queda storyMap por si se retoma */
+  let MP=null; if((v.route||[]).length>1){ try{ MP=await storyMap(x,v.route,0,0,W,H,40,470,W-80,800); }catch(e){ MP=null; } }
   const logo=await loadImg('./logo-principal.png'); if(logo){ x.save(); x.beginPath(); x.arc(W/2,190,120,0,Math.PI*2); x.clip(); x.drawImage(logo,W/2-120,70,240,240); x.restore(); x.strokeStyle='#E3C3A5'; x.lineWidth=4; x.beginPath(); x.arc(W/2,190,122,0,Math.PI*2); x.stroke(); }
   x.textAlign='center'; x.fillStyle='#E3C3A5'; x.font='700 34px '+sans; x.fillText(((v.plan||'Salida')+'').toUpperCase().slice(0,40),W/2,388);
   x.fillStyle='#8A7866'; x.font='500 30px '+sans; const d=new Date(+at||Date.now()); x.fillText(d.toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'}),W/2,436);
