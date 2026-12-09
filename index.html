@@ -10952,20 +10952,26 @@ function cobroPayers(ym){
     mem.forEach(function(nm,mi){ out.push({ id, mi, name:nm, grupo:mem.length>1?st.name:'', monto:(exento||sinDias)?0:precio*horas*n, precio, horas, n, extra, fer:cl.fer, sinDias, exento,
       detalle: sinDias?'Faltan los días que entrena':(n+' clase'+(n===1?'':'s')+(extra?' ('+(extra>0?'+':'')+extra+' extra)':'')+' × '+money(precio)+(horas!==1?' × '+horas+' h':'')), paid:paidOf(mi) }); });
   });
-  /* 09/12/2026 (Tami): monto del mes editable. Ej.: Omar salía $350.000 y pagó $300.000 → ese queda como el
-     monto de diciembre. Vive en st.cobroMonto[mes][integrante]; vacío = vuelve a la cuenta automática. */
-  out.forEach(function(p){ if(p.sinTarifa||p.exento||p.noToca) return; const st=DB.students[p.id]; const o=((st.cobroMonto||{})[ym]||{})[p.mi];
-    if(o==null||o==='') return; p.montoAuto=p.sinDias?null:p.monto; p.monto=+o; p.ajustado=true; p.sinDias=false;
-    p.detalle='Monto de '+MESES[+ym.slice(5,7)-1].toLowerCase()+' ajustado'+(p.montoAuto!=null&&p.montoAuto!==p.monto?' (la cuenta daba '+money(p.montoAuto)+')':''); });
+  /* 09/12/2026 (Tami): monto editable. Ej.: Omar salía $350.000 y pagó $300.000 → ese queda como su monto
+     desde diciembre y sigue los meses siguientes, hasta que ella lo vuelva a cambiar.
+     Vive en st.cobroMonto[mes][integrante] (null = desde ese mes vuelve a la cuenta automática). */
+  out.forEach(function(p){ if(p.sinTarifa||p.exento||p.noToca) return; const st=DB.students[p.id]; const o=cobroMontoDe(st,ym,p.mi);
+    if(!o) return; p.montoAuto=p.sinDias?null:p.monto; p.monto=o.monto; p.ajustado=true; p.ajDesde=o.desde; p.sinDias=false;
+    p.detalle='Monto ajustado'+(o.desde<ym?' desde '+MESES[+o.desde.slice(5,7)-1].toLowerCase():'')+(p.montoAuto!=null&&p.montoAuto!==p.monto?' (la cuenta daba '+money(p.montoAuto)+')':''); });
   return out;
 }
+function cobroMontoDe(st,ym,mi){ const cm=st.cobroMonto||{}; const ks=Object.keys(cm).filter(function(k){ return k<=ym&&Object.prototype.hasOwnProperty.call(cm[k],mi); }).sort();
+  if(!ks.length) return null; const k=ks[ks.length-1]; const v=cm[k][mi]; return (v==null||v==='')?null:{monto:+v, desde:k}; }
+function cobroMontoSet(st,ym,mi,val){ if(!st.cobroMonto) st.cobroMonto={}; if(!st.cobroMonto[ym]) st.cobroMonto[ym]={};
+  if(val==null){ delete st.cobroMonto[ym][mi]; if(cobroMontoDe(st,ym,mi)) st.cobroMonto[ym][mi]=null; } else st.cobroMonto[ym][mi]=val;
+  if(!Object.keys(st.cobroMonto[ym]).length) delete st.cobroMonto[ym]; }
 async function cobroMontoEdit(id,mi){ const ym=cobroMes||ymNow(); const st=DB.students[id]; const p=cobroPayers(ym).find(function(x){ return x.id===id&&x.mi===mi; }); if(!p) return;
   const auto=p.ajustado?p.montoAuto:p.monto;
-  const v=await uiPrompt('Monto de '+p.name+' en '+ymLabel(ym).toLowerCase()+(auto!=null?' (la cuenta da '+money(auto)+'). Dejalo vacío para volver a esa cuenta.':''), p.ajustado?String(p.monto):'');
+  const mes=MESES[+ym.slice(5,7)-1].toLowerCase();
+  const v=await uiPrompt('Monto de '+p.name+' desde '+mes+' (sigue igual los meses que vienen, hasta que lo cambies)'+(auto!=null?'. La cuenta da '+money(auto)+': dejalo vacío para volver a esa cuenta.':'.'), p.ajustado?String(p.monto):'');
   if(v==null) return; const n=String(v).replace(/[^0-9]/g,'');
-  if(!st.cobroMonto) st.cobroMonto={}; if(!st.cobroMonto[ym]) st.cobroMonto[ym]={};
-  if(n===''){ delete st.cobroMonto[ym][mi]; if(!Object.keys(st.cobroMonto[ym]).length) delete st.cobroMonto[ym]; toast('Vuelve a la cuenta automática ✓','ok'); }
-  else { st.cobroMonto[ym][mi]=+n; toast('Monto de '+ymLabel(ym).toLowerCase()+': '+money(+n)+' ✓','ok'); }
+  if(n===''){ cobroMontoSet(st,ym,mi,null); toast('Desde '+mes+' vuelve a la cuenta automática ✓','ok'); }
+  else { cobroMontoSet(st,ym,mi,+n); toast(p.name+': '+money(+n)+' desde '+mes+' ✓','ok'); }
   await saveDB(); renderPagos(); }
 function cobroWaMsg(p,ym){ const alias=(DB.settings&&DB.settings.alias)||''; const first=String(p.name).split(/[ ,/]/)[0];
   return 'Hola '+first+'! Te paso la cuota de '+MESES[+ym.slice(5,7)-1].toLowerCase()+': '+(p.n!=null&&!p.ajustado?p.n+' clase'+(p.n===1?'':'s')+' × '+money(p.precio)+' = ':'')+'*'+money(p.monto)+'*.'+(alias?' Podés transferir al alias *'+alias+'*.':'')+' ¡Gracias! 💪'; }
@@ -10983,7 +10989,7 @@ async function cobroPago(id,mi,mode){ const ym=cobroMes||ymNow(); const st=DB.st
   if(!st.cobros) st.cobros={}; if(!st.cobros[ym]) st.cobros[ym]={};
   if(mode==='undo'){ if(!await uiConfirm('¿Desmarcar el pago de '+p.name+' de '+ymLabel(ym)+'?')) return; delete st.cobros[ym][mi]; }
   else if(mode==='parcial'){ const v=await uiPrompt('¿Cuánto transfirió '+p.name+'? (total del mes: '+money(p.monto)+')', p.paid?String(p.paid.monto):''); if(v==null) return; const n=+String(v).replace(/[^0-9]/g,''); if(!n){ delete st.cobros[ym][mi]; } else { st.cobros[ym][mi]={ monto:n, fecha:todayISO() };
-      if(n<p.monto&&await uiConfirm('¿Dejar '+money(n)+' como el monto de '+ymLabel(ym).toLowerCase()+' de '+p.name+'? Así queda pagado completo (si no, queda debiendo '+money(p.monto-n)+').')){ if(!st.cobroMonto) st.cobroMonto={}; if(!st.cobroMonto[ym]) st.cobroMonto[ym]={}; st.cobroMonto[ym][mi]=n; } } }
+      if(n<p.monto&&await uiConfirm('¿Dejar '+money(n)+' como el monto de '+p.name+' desde '+MESES[+ym.slice(5,7)-1].toLowerCase()+'? Queda pagado completo y sigue igual los meses que vienen, hasta que lo cambies (si no, queda debiendo '+money(p.monto-n)+').')){ cobroMontoSet(st,ym,mi,n); } } }
   else st.cobros[ym][mi]={ monto:p.monto, fecha:todayISO() };
   await saveDB(); renderPagos(); }
 async function cobroSave(id){ const st=DB.students[id]; const box=document.querySelector('.cobro-edit[data-id="'+id+'"]'); if(!box) return;
