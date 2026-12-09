@@ -734,7 +734,7 @@
   .cobro-grp{display:inline-block;font-size:10.5px;color:var(--accentDk);background:var(--tint2);border-radius:6px;padding:1px 6px;margin-top:2px}
   .cobro-det{display:block;font-size:11.5px;color:var(--mute);margin-top:2px}
   .cobro-r{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
-  .cobro-m{font-size:15px}
+  .cobro-m{font-size:15px;font-weight:800;background:none;border:none;padding:2px 0;color:inherit;font-family:inherit;cursor:pointer;white-space:nowrap}.cobro-m i{font-style:normal;font-size:11px;opacity:.55}.cobro-m.aj{color:#9a6a3c;text-decoration:underline dotted}
   .cobro-acts{display:flex;gap:5px}
   .cobro-b{font-family:inherit;border:none;border-radius:10px;padding:7px 12px;font-weight:800;font-size:12.5px;background:var(--accentDk);color:#fff;cursor:pointer}
   .cobro-b.ghost{background:var(--card);color:var(--accentDk);border:1.5px solid var(--accent)}
@@ -1439,7 +1439,7 @@ function showUpdateBanner(){
   d.querySelector('button').addEventListener('click', async function(){ try{ if(typeof saveData==='function'&&active) await saveData(); }catch(e){} location.reload(); });
   document.body.appendChild(d);
 }
-const APP_VERSION='v8-172'; /* mantener SIEMPRE igual al CACHE de sw.js — se muestra en Ajustes para poder confirmar a simple vista si un dispositivo ya bajó la última versión.
+const APP_VERSION='v8-173'; /* mantener SIEMPRE igual al CACHE de sw.js — se muestra en Ajustes para poder confirmar a simple vista si un dispositivo ya bajó la última versión.
   07/10/2026: esto quedó pisado en 'v8-91' durante varias subidas (hasta la v8-102) sin que nadie lo notara — o sea que el número de versión en Ajustes
   NO SIRVIÓ para confirmar nada en todo ese tiempo. De acá en adelante, cada vez que se sube un zip nuevo, bumpear este valor Y el CACHE de sw.js juntos, al mismo número. */
 let fireSync=()=>{},fireDel=()=>{};
@@ -3333,7 +3333,7 @@ function stampLists(base){
    campos que SOLO maneja la profe. El celular de la alumna nunca los marca como cambio propio (antes, al
    llegarle "pausada" de la nube podía quedar marcado como edición suya más nueva y le ganaba a la
    despausa), y al juntar versiones siempre manda lo de la profe. */
-const TRAINER_FIELDS=['paused','archived','planPaid','cobro','cobroExtra','forms','nivLock','tok'];
+const TRAINER_FIELDS=['paused','archived','planPaid','cobro','cobroExtra','cobroMonto','forms','nivLock','tok'];
 function tfOverride(m,src){ if(!m||!src) return; TRAINER_FIELDS.forEach(function(f){ if(Object.prototype.hasOwnProperty.call(src,f)) m[f]=src[f]; else delete m[f]; const t=ftOf(src,f); if(m._ft){ if(t) m._ft[f]=t; else delete m._ft[f]; } }); }
 function stampLocalEdits(){
   const base=safeParse(_syncBaseline,null); const bs=(base&&base.students)||{}; const now=Date.now();
@@ -10952,10 +10952,23 @@ function cobroPayers(ym){
     mem.forEach(function(nm,mi){ out.push({ id, mi, name:nm, grupo:mem.length>1?st.name:'', monto:(exento||sinDias)?0:precio*horas*n, precio, horas, n, extra, fer:cl.fer, sinDias, exento,
       detalle: sinDias?'Faltan los días que entrena':(n+' clase'+(n===1?'':'s')+(extra?' ('+(extra>0?'+':'')+extra+' extra)':'')+' × '+money(precio)+(horas!==1?' × '+horas+' h':'')), paid:paidOf(mi) }); });
   });
+  /* 09/12/2026 (Tami): monto del mes editable. Ej.: Omar salía $350.000 y pagó $300.000 → ese queda como el
+     monto de diciembre. Vive en st.cobroMonto[mes][integrante]; vacío = vuelve a la cuenta automática. */
+  out.forEach(function(p){ if(p.sinTarifa||p.exento||p.noToca) return; const st=DB.students[p.id]; const o=((st.cobroMonto||{})[ym]||{})[p.mi];
+    if(o==null||o==='') return; p.montoAuto=p.sinDias?null:p.monto; p.monto=+o; p.ajustado=true; p.sinDias=false;
+    p.detalle='Monto de '+MESES[+ym.slice(5,7)-1].toLowerCase()+' ajustado'+(p.montoAuto!=null&&p.montoAuto!==p.monto?' (la cuenta daba '+money(p.montoAuto)+')':''); });
   return out;
 }
+async function cobroMontoEdit(id,mi){ const ym=cobroMes||ymNow(); const st=DB.students[id]; const p=cobroPayers(ym).find(function(x){ return x.id===id&&x.mi===mi; }); if(!p) return;
+  const auto=p.ajustado?p.montoAuto:p.monto;
+  const v=await uiPrompt('Monto de '+p.name+' en '+ymLabel(ym).toLowerCase()+(auto!=null?' (la cuenta da '+money(auto)+'). Dejalo vacío para volver a esa cuenta.':''), p.ajustado?String(p.monto):'');
+  if(v==null) return; const n=String(v).replace(/[^0-9]/g,'');
+  if(!st.cobroMonto) st.cobroMonto={}; if(!st.cobroMonto[ym]) st.cobroMonto[ym]={};
+  if(n===''){ delete st.cobroMonto[ym][mi]; if(!Object.keys(st.cobroMonto[ym]).length) delete st.cobroMonto[ym]; toast('Vuelve a la cuenta automática ✓','ok'); }
+  else { st.cobroMonto[ym][mi]=+n; toast('Monto de '+ymLabel(ym).toLowerCase()+': '+money(+n)+' ✓','ok'); }
+  await saveDB(); renderPagos(); }
 function cobroWaMsg(p,ym){ const alias=(DB.settings&&DB.settings.alias)||''; const first=String(p.name).split(/[ ,/]/)[0];
-  return 'Hola '+first+'! Te paso la cuota de '+MESES[+ym.slice(5,7)-1].toLowerCase()+': '+(p.n!=null?p.n+' clase'+(p.n===1?'':'s')+' × '+money(p.precio)+' = ':'')+'*'+money(p.monto)+'*.'+(alias?' Podés transferir al alias *'+alias+'*.':'')+' ¡Gracias! 💪'; }
+  return 'Hola '+first+'! Te paso la cuota de '+MESES[+ym.slice(5,7)-1].toLowerCase()+': '+(p.n!=null&&!p.ajustado?p.n+' clase'+(p.n===1?'':'s')+' × '+money(p.precio)+' = ':'')+'*'+money(p.monto)+'*.'+(alias?' Podés transferir al alias *'+alias+'*.':'')+' ¡Gracias! 💪'; }
 function cobroTel(p){ const st=DB.students[p.id]; let t=((st.telefonos||{})[p.mi])||(p.mi===0?st.telefono:'')||''; if(!t&&st.cobro&&st.cobro.junto&&DB.students[st.cobro.junto]){ const o=DB.students[st.cobro.junto]; t=((o.telefonos||{})[0])||o.telefono||''; } return t; }
 async function cobroWa(id,mi){ const ym=cobroMes||ymNow(); const p=cobroPayers(ym).find(function(x){ return x.id===id&&x.mi===mi; }); if(!p) return; const st=DB.students[id];
   let tel=cobroTel(p);
@@ -10969,7 +10982,8 @@ async function cobroPago(id,mi,mode){ const ym=cobroMes||ymNow(); const st=DB.st
     await saveDB(); renderPagos(); return; }
   if(!st.cobros) st.cobros={}; if(!st.cobros[ym]) st.cobros[ym]={};
   if(mode==='undo'){ if(!await uiConfirm('¿Desmarcar el pago de '+p.name+' de '+ymLabel(ym)+'?')) return; delete st.cobros[ym][mi]; }
-  else if(mode==='parcial'){ const v=await uiPrompt('¿Cuánto transfirió '+p.name+'? (total del mes: '+money(p.monto)+')', p.paid?String(p.paid.monto):''); if(v==null) return; const n=+String(v).replace(/[^0-9]/g,''); if(!n){ delete st.cobros[ym][mi]; } else st.cobros[ym][mi]={ monto:n, fecha:todayISO() }; }
+  else if(mode==='parcial'){ const v=await uiPrompt('¿Cuánto transfirió '+p.name+'? (total del mes: '+money(p.monto)+')', p.paid?String(p.paid.monto):''); if(v==null) return; const n=+String(v).replace(/[^0-9]/g,''); if(!n){ delete st.cobros[ym][mi]; } else { st.cobros[ym][mi]={ monto:n, fecha:todayISO() };
+      if(n<p.monto&&await uiConfirm('¿Dejar '+money(n)+' como el monto de '+ymLabel(ym).toLowerCase()+' de '+p.name+'? Así queda pagado completo (si no, queda debiendo '+money(p.monto-n)+').')){ if(!st.cobroMonto) st.cobroMonto={}; if(!st.cobroMonto[ym]) st.cobroMonto[ym]={}; st.cobroMonto[ym][mi]=n; } } }
   else st.cobros[ym][mi]={ monto:p.monto, fecha:todayISO() };
   await saveDB(); renderPagos(); }
 async function cobroSave(id){ const st=DB.students[id]; const box=document.querySelector('.cobro-edit[data-id="'+id+'"]'); if(!box) return;
@@ -11069,7 +11083,7 @@ function renderPagos(){
     else if(p.paid&&+p.paid.monto>=p.monto) right=`<button class="cobro-chip ok" data-act="cobroUndo" data-id="${esc(p.id)}" data-m="${p.mi}">✓ Pagó ${esc(p.paid.fecha.slice(8,10)+'/'+p.paid.fecha.slice(5,7))}</button>`;
     else right=`${p.paid?`<span class="cobro-parcial">Pagó ${money(p.paid.monto)} · falta ${money(p.monto-p.paid.monto)}</span>`:''}<div class="cobro-acts"><button class="cobro-b" data-act="cobroPagado" data-id="${esc(p.id)}" data-m="${p.mi}">Pagó</button><button class="cobro-b ghost sm" data-act="cobroParcial" data-id="${esc(p.id)}" data-m="${p.mi}" title="Pagó otro monto">✎</button><button class="cobro-b ghost sm" data-act="cobroWa" data-id="${esc(p.id)}" data-m="${p.mi}" title="Mandar por WhatsApp">💬</button></div>`;
     const bloq=(!p.sinTarifa&&payBlockInfo(p.id,p.mi))?' <span class="cobro-lock">🔒 bloqueada</span>':'';
-    return `<div class="cobro-row"><div class="cobro-who" data-act="cobroEdit" data-id="${esc(p.id)}"><b>${esc(p.name)}${bloq}</b>${p.grupo?`<span class="cobro-grp">${esc(p.grupo)}</span>`:''}<span class="cobro-det">${p.sinTarifa?'Sin tarifa cargada':esc(p.detalle||'')}</span></div><div class="cobro-r">${(!p.sinTarifa&&!p.exento&&!p.sinDias&&!p.noToca)?`<b class="cobro-m">${money(p.monto)}</b>`:''}${right}</div></div>${editing?cobroEditHTML(p.id):''}`; };
+    return `<div class="cobro-row"><div class="cobro-who" data-act="cobroEdit" data-id="${esc(p.id)}"><b>${esc(p.name)}${bloq}</b>${p.grupo?`<span class="cobro-grp">${esc(p.grupo)}</span>`:''}<span class="cobro-det">${p.sinTarifa?'Sin tarifa cargada':esc(p.detalle||'')}</span></div><div class="cobro-r">${(!p.sinTarifa&&!p.exento&&!p.sinDias&&!p.noToca)?`<button type="button" class="cobro-m${p.ajustado?' aj':''}" data-act="cobroMonto" data-id="${esc(p.id)}" data-m="${p.mi}" title="Cambiar el monto de este mes">${money(p.monto)} <i>✏️</i></button>`:''}${right}</div></div>${editing?cobroEditHTML(p.id):''}`; };
   let h=`<div class="rep-hero"><div class="rep-hero-eyebrow">💳 COBROS</div>
     <div class="rep-hero-row"><button type="button" class="rep-hero-nav" data-act="cobroPrev">◀</button><div class="rep-hero-title sm" style="text-align:center;flex:1">${esc(ymLabel(ym))}</div><button type="button" class="rep-hero-nav" data-act="cobroNext">▶</button></div>
     <div class="rep-hero-stats"><div class="rep-hero-stat"><b>${money(total)}</b><span>A cobrar</span></div><div class="rep-hero-stat ok"><b>${money(cobrado)}</b><span>Cobrado</span></div><div class="rep-hero-stat bad"><b>${money(Math.max(0,total-cobrado))}</b><span>Falta</span></div></div></div>`;
@@ -11414,6 +11428,7 @@ document.addEventListener('click',e=>{
     case 'cobroNext': cobroMes=ymAdd(cobroMes||ymNow(),1); cobroEditId=null; renderPagos(); break;
     case 'cobroPagado': cobroPago(id,mi,'full'); break;
     case 'cobroParcial': cobroPago(id,mi,'parcial'); break;
+    case 'cobroMonto': cobroMontoEdit(id,mi); break;
     case 'cobroUndo': cobroPago(id,mi,'undo'); break;
     case 'cobroWa': cobroWa(id,mi); break;
     case 'cobroEdit': cobroEditId=(id&&cobroEditId!==id)?id:null; renderPagos(); { const ed=document.querySelector('.cobro-edit'); if(ed) ed.scrollIntoView({block:'center'}); } break;
