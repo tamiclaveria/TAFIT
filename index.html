@@ -1439,7 +1439,7 @@ function showUpdateBanner(){
   d.querySelector('button').addEventListener('click', async function(){ try{ if(typeof saveData==='function'&&active) await saveData(); }catch(e){} location.reload(); });
   document.body.appendChild(d);
 }
-const APP_VERSION='v8-175'; /* mantener SIEMPRE igual al CACHE de sw.js — se muestra en Ajustes para poder confirmar a simple vista si un dispositivo ya bajó la última versión.
+const APP_VERSION='v8-176'; /* mantener SIEMPRE igual al CACHE de sw.js — se muestra en Ajustes para poder confirmar a simple vista si un dispositivo ya bajó la última versión.
   07/10/2026: esto quedó pisado en 'v8-91' durante varias subidas (hasta la v8-102) sin que nadie lo notara — o sea que el número de versión en Ajustes
   NO SIRVIÓ para confirmar nada en todo ese tiempo. De acá en adelante, cada vez que se sube un zip nuevo, bumpear este valor Y el CACHE de sw.js juntos, al mismo número. */
 let fireSync=()=>{},fireDel=()=>{};
@@ -4669,7 +4669,12 @@ async function restoreAutoBackup(dateISO){
     return true;
   }catch(e){ console.warn('Restore:',e); return false; }
 }
-async function reloadFromRemote(){ try{ const raw=await Store.get('tafit:students'); if(raw){ const p=safeParse(raw,null); if(p&&p.order&&p.order.length){ /* 09/10/2026: siempre se junta por hora de cada campo (antes, si la hora general de este celular era más nueva —relojes distintos entre celulares— no se bajaba nada) */ DB=mergeStudentsByFt(DB,p,'remote'); trimToLinked(); setSyncBaseline(); if(_provisionalSeeds.size){ _provisionalSeeds=new Set(); const _b4=JSON.stringify(DB); try{ runSeeds(); }catch(e){} if(JSON.stringify(DB)!==_b4){ try{ saveDB(); }catch(e){} } } } } if(urlLockPending||urlLockFailed){ await tryResolveLockedLink(); return; } if(DB.students[active]){ CACHE=safeParse(await Store.get('tafit:data:'+active)||'{}',{}); migrateLegacyWeeks(); const remoteLogs=safeParse(await Store.get('tafit:logs:'+active)||'[]',[]); LOGS=mergeLogs(LOGS,remoteLogs); const remoteChat=safeParse(await Store.get('tafit:chat:'+active)||'[]',[]); CHAT=mergeChat(CHAT,remoteChat); } if(trainer&&tab==='edit'&&document.querySelector('.edit-day,.week-row,#healthsec,#membersfld')){ /* 08/10/2026: llegaron datos de otro celular mientras la profe edita — NO se redibuja el formulario (se perdía lo que estaba escribiendo). Al guardar, lo suyo gana por ser más nuevo. */ return; } render(); }catch(e){} }
+async function reloadFromRemote(){ try{ const raw=await Store.get('tafit:students'); if(raw){ const p=safeParse(raw,null); if(p&&p.order&&p.order.length){ /* 09/10/2026: siempre se junta por hora de cada campo (antes, si la hora general de este celular era más nueva —relojes distintos entre celulares— no se bajaba nada) */ DB=mergeStudentsByFt(DB,p,'remote'); trimToLinked(); setSyncBaseline(); if(_provisionalSeeds.size){ _provisionalSeeds=new Set(); const _b4=JSON.stringify(DB); try{ runSeeds(); }catch(e){} if(JSON.stringify(DB)!==_b4){ try{ saveDB(); }catch(e){} } } } } if(urlLockPending||urlLockFailed){ await tryResolveLockedLink(); return; } if(DB.students[active]){ CACHE=safeParse(await Store.get('tafit:data:'+active)||'{}',{}); migrateLegacyWeeks(); const remoteLogs=safeParse(await Store.get('tafit:logs:'+active)||'[]',[]); LOGS=mergeLogs(LOGS,remoteLogs); const remoteChat=safeParse(await Store.get('tafit:chat:'+active)||'[]',[]); CHAT=mergeChat(CHAT,remoteChat); } if(trainer&&tab==='edit'&&document.querySelector('.edit-day,.week-row,#healthsec,#membersfld')){ /* 08/10/2026: llegaron datos de otro celular mientras la profe edita — NO se redibuja el formulario (se perdía lo que estaba escribiendo). Al guardar, lo suyo gana por ser más nuevo. */ return; } if(userTyping()){ _renderOnBlur=true; return; } const _sy=window.scrollY; render(); if(window.scrollY!==_sy) window.scrollTo(0,_sy); }catch(e){} }
+/* 18/12/2026: si llegan datos de la nube mientras alguien está escribiendo un peso o una nota, se redibuja
+   recién cuando sale del campo (sin moverle la pantalla). */
+let _renderOnBlur=false;
+function userTyping(){ const a=document.activeElement; return !!(a&&a.closest&&a.closest('#main')&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); }
+document.addEventListener('focusout',function(){ if(!_renderOnBlur) return; setTimeout(function(){ if(!_renderOnBlur||userTyping()) return; _renderOnBlur=false; const sy=window.scrollY; render(); if(window.scrollY!==sy) window.scrollTo(0,sy); },250); });
 function updateSyncUI(on){ $('clouddot').className='dot'+(on?' on':''); $('cloudlbl').textContent=on?'Sincronizado':(Store.ls?'En este dispositivo':'Solo esta sesión'); }
 function myKeys(){ /* claves que necesita una alumna con link bloqueado */
   return ['tafit:students','tafit:data:'+active,'tafit:logs:'+active,'tafit:logsdel:'+active,'tafit:chat:'+active,'tafit:form:acuerdo:'+active,'tafit:form:anamnesis:'+active];
@@ -5742,7 +5747,10 @@ function renderChrome(){
      — ahora el nav se puede deslizar horizontalmente (overflow-x), y esto centra la
      pestaña activa a la vista cada vez que se cambia, para que nunca quede escondida. */
   const activeBtn=$('nav').querySelector('button.active');
-  if(activeBtn) activeBtn.scrollIntoView({block:'nearest',inline:'center'});
+  /* 18/12/2026 (Tami: "toco un ejercicio o pongo un peso y me manda arriba"): scrollIntoView también
+     movía la PÁGINA hasta el menú cada vez que se redibujaba (por ejemplo, al llegar datos sincronizados).
+     Ahora solo se desliza el menú de costado; la página queda donde estaba. */
+  if(activeBtn){ const nv=$('nav'); const L=activeBtn.offsetLeft-(nv.clientWidth-activeBtn.offsetWidth)/2; nv.scrollLeft=Math.max(0,L); }
 }
 /* El alumno puede entrar a SU Informe de Evolución (tab 'resumen') solo si Tami lo activó
    para él/ella desde Editar (mismo interruptor que Acuerdo/Anamnesis). 'edit' y 'rep' (el
