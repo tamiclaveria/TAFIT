@@ -1439,7 +1439,7 @@ function showUpdateBanner(){
   d.querySelector('button').addEventListener('click', async function(){ try{ if(typeof saveData==='function'&&active) await saveData(); }catch(e){} location.reload(); });
   document.body.appendChild(d);
 }
-const APP_VERSION='v8-174'; /* mantener SIEMPRE igual al CACHE de sw.js — se muestra en Ajustes para poder confirmar a simple vista si un dispositivo ya bajó la última versión.
+const APP_VERSION='v8-175'; /* mantener SIEMPRE igual al CACHE de sw.js — se muestra en Ajustes para poder confirmar a simple vista si un dispositivo ya bajó la última versión.
   07/10/2026: esto quedó pisado en 'v8-91' durante varias subidas (hasta la v8-102) sin que nadie lo notara — o sea que el número de versión en Ajustes
   NO SIRVIÓ para confirmar nada en todo ese tiempo. De acá en adelante, cada vez que se sube un zip nuevo, bumpear este valor Y el CACHE de sw.js juntos, al mismo número. */
 let fireSync=()=>{},fireDel=()=>{};
@@ -4489,6 +4489,27 @@ async function jusYesiRutina_20261217(){
   DB._seed=DB._seed||{}; DB._seed.jusYesi_20261217=true; await saveDB();
   if(active===SID) render();
 }
+const GUADA_R=[{"day": "Día 1", "type": "gym", "ex": [{"n": "Hip thrust", "s": 3, "r": "15", "w": "", "alt": "", "tip": "Espalda apoyada en el banco a la altura de los omóplatos.\nSubí empujando con los talones y apretá glúteos 1″ arriba.", "rest": "1′", "vid": "", "wk": [{"r": "15"}, {"r": "15"}, {"r": "12"}, {"r": "12"}]}, {"n": "Curl femoral acostado (camilla)", "s": 3, "r": "15", "w": "", "alt": "", "tip": "Cadera pegada a la camilla y rodilla alineada con el eje.\nLlevá el rodillo hacia la cola y volvé lento.", "rest": "1′", "vid": "", "wk": [{"r": "15"}, {"r": "15"}, {"r": "12"}, {"r": "12"}]}, {"n": "Dorsalera máquina", "s": 3, "r": "15", "w": "", "alt": "", "tip": "Pecho arriba y hombros lejos de las orejas.\nLlevá la barra al pecho juntando las escápulas y subí controlado.", "rest": "1′", "vid": "", "wk": [{"r": "15"}, {"r": "15"}, {"r": "12"}, {"r": "12"}]}, {"n": "Bíceps en banco Scott", "s": 3, "r": "15", "w": "", "alt": "", "tip": "Brazos bien apoyados en el banco.\nSubí sin despegar los codos y bajá lento hasta casi estirar.", "rest": "1′", "vid": "", "wk": [{"r": "15"}, {"r": "15"}, {"r": "12"}, {"r": "12"}]}, {"n": "Patada glúteo", "s": 3, "r": "15", "w": "", "alt": "", "tip": "Abdomen firme y espalda neutra.\nLlevá la pierna atrás apretando el glúteo, sin arquear la zona lumbar.", "rest": "1′", "vid": "", "wk": [{"r": "15"}, {"r": "15"}, {"r": "12"}, {"r": "12"}]}, {"n": "Face pull (pull face)", "s": 3, "r": "15", "w": "", "alt": "", "tip": "Polea a la altura de la cara, soga con agarre neutro.\nTirá hacia la frente abriendo los codos y juntando escápulas.", "rest": "1′", "vid": "", "wk": [{"r": "15"}, {"r": "15"}, {"r": "12"}, {"r": "12"}]}, {"n": "Abductores en máquina", "s": 3, "r": "15", "w": "", "alt": "", "tip": "Espalda apoyada.\nAbrí las piernas apretando glúteos, sostené 1″ y cerrá lento.", "rest": "1′", "vid": "", "wk": [{"r": "15"}, {"r": "15"}, {"r": "12"}, {"r": "12"}]}, {"n": "Prensa 45", "s": 3, "r": "15", "w": "", "alt": "", "tip": "Espalda y cola bien apoyadas, pies al ancho de cadera.\nBajá hasta 90° y empujá sin trabar las rodillas.", "rest": "1′", "vid": "", "wk": [{"r": "15"}, {"r": "15"}, {"r": "12"}, {"r": "12"}]}, {"n": "Volada lateral con mancuerna", "s": 3, "r": "15", "w": "", "alt": "", "tip": "Codos apenas flexionados.\nSubí los brazos hasta la altura de los hombros y bajá lento.", "rest": "1′", "vid": "", "wk": [{"r": "15"}, {"r": "15"}, {"r": "12"}, {"r": "12"}]}, {"n": "Remo con mancuerna", "s": 3, "r": "15", "w": "", "alt": "", "tip": "Rodilla y mano apoyadas en el banco, espalda derecha.\nLlevá la mancuerna hacia la cadera con el codo pegado y bajá lento.", "rest": "1′", "vid": "", "wk": [{"r": "15"}, {"r": "15"}, {"r": "12"}, {"r": "12"}]}]}, {"day": "Día 2", "type": "gym", "ex": [{"n": "Sentadilla en máquina (sentadilla perfecta)", "s": 3, "r": "15", "w": "", "alt": "", "tip": "Espalda bien apoyada y pies al ancho de cadera.\nBajá hasta 90° o un poco más sin despegar talones y subí empujando.", "rest": "1′", "vid": "https://www.youtube.com/watch?v=Woda9-a2Nyw", "wk": [{"r": "15"}, {"r": "15"}, {"r": "12"}, {"r": "12"}]}, {"n": "Aperturas con mancuernas", "s": 3, "r": "15", "w": "", "alt": "", "tip": "Codos apenas flexionados.\nAbrí los brazos hasta sentir el estiramiento del pecho y cerrá apretando.", "rest": "1′", "vid": "", "wk": [{"r": "15"}, {"r": "15"}, {"r": "12"}, {"r": "12"}]}, {"n": "Sentadilla hack", "s": 3, "r": "15", "w": "", "alt": "", "tip": "Espalda pegada al respaldo, pies al medio de la plataforma.\nBajá controlado hasta 90° y subí empujando con los talones.", "rest": "1′", "vid": "", "wk": [{"r": "15"}, {"r": "15"}, {"r": "12"}, {"r": "12"}]}, {"n": "Fondos en máquina (tríceps)", "s": 3, "r": "15", "w": "", "alt": "", "tip": "Codos pegados al cuerpo y torso derecho.\nEmpujá hacia abajo hasta estirar los brazos y volvé lento hasta 90°.", "rest": "1′", "vid": "", "wk": [{"r": "15"}, {"r": "15"}, {"r": "12"}, {"r": "12"}]}, {"n": "Aductores en máquina", "s": 3, "r": "15", "w": "", "alt": "", "tip": "Espalda apoyada.\nCerrá las piernas apretando, sostené 1″ y abrí lento sin que el peso golpee.", "rest": "1′", "vid": "", "wk": [{"r": "15"}, {"r": "15"}, {"r": "12"}, {"r": "12"}]}, {"n": "Press de pecho en máquina", "s": 3, "r": "15", "w": "", "alt": "", "tip": "Escápulas juntas y espalda apoyada.\nEmpujá sin trabar los codos y volvé lento.", "rest": "1′", "vid": "", "wk": [{"r": "15"}, {"r": "15"}, {"r": "12"}, {"r": "12"}]}, {"n": "Búlgaras", "s": 3, "r": "12 por pierna", "w": "", "alt": "", "tip": "Pie de atrás apoyado en el banco, torso derecho.\nBajá recto hasta que la rodilla de atrás casi toque el piso y subí con la pierna de adelante.", "rest": "1′", "vid": "", "wk": [{"r": "12 por pierna"}, {"r": "12 por pierna"}, {"r": "10 por pierna"}, {"r": "10 por pierna"}]}, {"n": "Flexiones", "s": 3, "r": "10-12", "w": "", "alt": "", "tip": "Cuerpo en bloque, abdomen firme. Con rodillas apoyadas también vale.\nBajá el pecho cerca del piso y empujá.", "rest": "1′", "vid": "", "wk": [{"r": "10"}, {"r": "12"}, {"r": "12"}, {"r": "14"}]}]}];
+const GUADA_WEEKS=[{"t": "S1", "n": "Base", "d": "3×15 con un peso cómodo. Técnica y control."}, {"t": "S2", "n": "Volumen", "d": "3×15. Si te sobró, subí un poquito el peso."}, {"t": "S3", "n": "Carga", "d": "Subí el peso un escalón y bajá a 3×12."}, {"t": "S4", "n": "Pico", "d": "3×12 con más peso. Semana fuerte."}];
+/* 18/12/2026 (Tami): rutina para Guadalupe (2 días, 3×15/12 con progresión semanal). Busca una sola alumna
+   llamada Guadalupe/Guada; si todavía no está creada, no hace nada y vuelve a probar en la próxima apertura. */
+async function guadaRutina_20261218(){
+  if(DB._seed&&DB._seed.guada_20261218) return;
+  const c=DB.order.filter(function(id){ const st=DB.students[id]; return st&&!st.archived&&/^guada(lupe)?\b/i.test(String(st.name||'').trim()); });
+  if(c.length!==1) return; const SID=c[0], st=DB.students[SID];
+  if(JSON.stringify(st.routine||[]).indexOf('Bíceps en banco Scott')>=0){ DB._seed=DB._seed||{}; DB._seed.guada_20261218=true; await saveDB(); return; }
+  const hasEx=(st.routine||[]).some(function(d){ return d&&d.ex&&d.ex.length; });
+  if(hasEx){
+    snapshotRoutine(SID,'antes de la rutina nueva de Guadalupe (18/12)');
+    const now=new Date().toISOString(); if(!st.cycleHistory) st.cycleHistory=[];
+    st.cycleHistory.push({ start:st.cycleStart||null, end:now, routine:cp(st.routine), weeks:cp(st.weeks) }); st.cycleStart=now;
+    if(active===SID){ CACHE=clearedCache(CACHE); await saveData(); }
+    else { const K2='tafit:data:'+SID; const c2=safeParse(await Store.get(K2)||'{}',{}); await Store.set(K2,JSON.stringify(clearedCache(c2))); }
+  }
+  st.routine=cp(GUADA_R); st.weeks=cp(GUADA_WEEKS);
+  DB._seed=DB._seed||{}; DB._seed.guada_20261218=true; await saveDB();
+  if(active===SID) render();
+}
 async function marceDia1_20261124(){
   if(DB._seed&&DB._seed.marceD1_20261124) return;
   let SID=DB.students['marcela-balter']?'marcela-balter':null;
@@ -4708,6 +4729,7 @@ async function initFirebase(){
     try{ if(!locked) await adrianaRutina2_20261123(); }catch(e){ console.warn('Adriana rutina 2:',e); }
     try{ if(!locked) await marceDia1_20261124(); }catch(e){ console.warn('Marce día 1:',e); }
     try{ if(!locked) await jusYesiRutina_20261217(); }catch(e){ console.warn('Jus/Yesi:',e); }
+    try{ if(!locked) await guadaRutina_20261218(); }catch(e){ console.warn('Guadalupe:',e); }
     try{ if(!locked) await yoDeshacerPrueba_20261124(); }catch(e){ console.warn('Yo deshacer prueba:',e); }
     try{ if(!locked) await yoUnificar_20261127(); }catch(e){ console.warn('Yo unificar:',e); }
     try{ if(!locked) await pubTrainerFix_20261127(); }catch(e){ console.warn('pub trainer fix:',e); }
