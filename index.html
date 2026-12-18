@@ -1439,7 +1439,7 @@ function showUpdateBanner(){
   d.querySelector('button').addEventListener('click', async function(){ try{ if(typeof saveData==='function'&&active) await saveData(); }catch(e){} location.reload(); });
   document.body.appendChild(d);
 }
-const APP_VERSION='v8-176'; /* mantener SIEMPRE igual al CACHE de sw.js — se muestra en Ajustes para poder confirmar a simple vista si un dispositivo ya bajó la última versión.
+const APP_VERSION='v8-177'; /* mantener SIEMPRE igual al CACHE de sw.js — se muestra en Ajustes para poder confirmar a simple vista si un dispositivo ya bajó la última versión.
   07/10/2026: esto quedó pisado en 'v8-91' durante varias subidas (hasta la v8-102) sin que nadie lo notara — o sea que el número de versión en Ajustes
   NO SIRVIÓ para confirmar nada en todo ese tiempo. De acá en adelante, cada vez que se sube un zip nuevo, bumpear este valor Y el CACHE de sw.js juntos, al mismo número. */
 let fireSync=()=>{},fireDel=()=>{};
@@ -5826,8 +5826,19 @@ function setTab(t){
     if(t==='edit'||t==='rep'||t==='asis'||t==='pagos') return;
     if(t==='resumen'&&!informeEnabledForStudent()) return;
   }
-  tab=t; render();
+  tab=t; _scrollTopNext=true; render();
 }
+/* 18/12/2026 (Tami, iPhone): al tocar un ejercicio o cargar un peso la pantalla subía. En el iPhone, cuando
+   la app redibuja la pantalla, por un instante queda vacía y Safari la manda arriba (Chrome de compu no lo
+   hace, por eso no se veía). Ahora cada redibujo guarda la altura y la posición y las devuelve; solo al
+   cambiar de pestaña o de alumno se vuelve arriba. */
+let _scrollTopNext=false;
+(function(){ const keep=function(fn){ return function(){ const m=$('main'); const sy=window.scrollY; const top=_scrollTopNext; _scrollTopNext=false;
+    if(m&&!top) m.style.minHeight=m.offsetHeight+'px';
+    try{ return fn.apply(this,arguments); }
+    finally{ if(m) m.style.minHeight=''; if(top) window.scrollTo(0,0); else if(Math.abs(window.scrollY-sy)>2) window.scrollTo(0,sy); } }; };
+  render=keep(render); renderApp=keep(renderApp);
+  ['renderTrans','renderPagos','renderAsistencia','renderEdit','renderResumen','renderXmasTab','renderReport','renderPhotos'].forEach(function(n){ try{ if(typeof window[n]==='function') window[n]=keep(window[n]); }catch(e){} }); })();
 
 async function toggleTrainer(){
   if(locked) return;
@@ -5835,7 +5846,7 @@ async function toggleTrainer(){
   else { const pin=DB.settings.pin||''; if(!pin){ const np=((await uiPrompt("Creá un PIN de profe:"))||'').trim(); if(!np) return; DB.settings.pin=np; await saveDB(); trainer=true; render(); return; } const p=((await uiPrompt("PIN de profe:","",true))||'').trim(); if(p===pin){ trainer=true; render(); } else toast("PIN incorrecto",'warn'); }
 }
 
-async function switchStudent(id){ if(locked||!DB.students[id]) return; active=id; await Store.set('tafit:active',id); await loadStudent(); render(); }
+async function switchStudent(id){ if(locked||!DB.students[id]) return; active=id; await Store.set('tafit:active',id); await loadStudent(); _scrollTopNext=true; render(); }
 async function addStudent(){
   const name=((await uiPrompt("Nombre del nuevo alumno/a (para dúo, poné los dos: \"Nati, Caro\"):"))||"").trim(); if(!name) return;
   const parts=name.split(',').map(s=>s.trim()).filter(Boolean);
